@@ -38,6 +38,10 @@ pnpm dev
 
 ## Deploying
 
-`build/` is plain static files, so deploy it to any static host. CI (`.github/workflows/ci.yml`) runs lint, type checks, tests and the build. Deployment is left to each fork.
+`build/` is plain static files, so it runs on any static host. CI (`.github/workflows/ci.yml`) runs lint, type checks, tests and the build.
+
+**GitHub Pages** is set up in `.github/workflows/deploy.yml`, which deploys every push to `main`. To turn it on, go to the repo's **Settings → Pages** and set **Source** to **GitHub Actions**. The site is served at `https://<user>.github.io/<repo-name>/`. The workflow passes `BASE_PATH=/<repo-name>` to the build. Leave it unset for a custom domain or another host.
+
+The estimate form stays in demo mode until `PUBLIC_CONTACT_ENDPOINT` is set at build time (see `.env.example`).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for engineering standards (TDD, Clean Code, SCSS + BEM).

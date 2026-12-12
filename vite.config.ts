@@ -8,6 +8,9 @@ import path from 'node:path';
 
 const stylesDirectory = path.resolve(import.meta.dirname, 'src/styles');
 
+/** Set by the GitHub Pages workflow to `/<repo-name>`; empty everywhere else. */
+const basePath = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
+
 /** Makes SCSS tokens and mixins available in every component without an explicit @use. */
 function injectSharedScss(source: string, filename: string): string {
 	const isSharedStylesheet = filename.startsWith(stylesDirectory);
@@ -24,7 +27,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			paths: { base: basePath }
 		}),
 		functionsMixins({ deps: ['m3-svelte'] })
 	],

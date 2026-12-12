@@ -16,7 +16,11 @@ SvelteKit 3 / Svelte 5 runes / TypeScript strict / Vite 8, `adapter-static`, m3-
 - `pnpm test:e2e`: Playwright against `pnpm build && pnpm preview`
 - `pnpm lint`, `pnpm format`, `pnpm check`
 - `pnpm theme <brand> <accent>`: regenerate the Material color roles and the CTA color in `src/styles/m3-theme.css`
-- `pnpm icons`: render the Apple touch icon from `src/lib/assets/favicon.svg`
+- `pnpm icons`: render the home-screen icons from `src/lib/assets/favicon.svg`
+
+## Phone layout
+
+Below 840px (`@include below(md)`) the page is an app-like shell: a pinned top bar, a bottom action bar, cards on one canvas, and estimate links that open `EstimateSheet.svelte`. Wide windows keep the website layout and the inline form. Same DOM for both; never fork components by device.
 
 ## Gotchas
 

@@ -22,6 +22,8 @@ const phoneDisplay = '303-555-0142';
 
 export const site = {
 	name: 'Summit Ridge Roofing',
+	/** Shown under the home-screen icon, where there is room for about 12 characters. */
+	shortName: 'Summit Ridge',
 	foundedYear: 2009,
 	phone: { display: phoneDisplay, e164: toE164(phoneDisplay) },
 	email: 'estimates@summitridgeroofing.example',

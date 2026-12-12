@@ -1,17 +1,20 @@
-// Renders the Apple home-screen icon from the favicon. Run after editing src/lib/assets/favicon.svg.
+// Renders the home-screen icons from the favicon. Run after editing src/lib/assets/favicon.svg.
 // Usage: pnpm icons
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const FAVICON_PATH = 'src/lib/assets/favicon.svg';
-const TOUCH_ICON_PATH = 'src/lib/assets/apple-touch-icon.png';
-const TOUCH_ICON_SIZE = 180;
+const ICONS = [
+	{ path: 'src/lib/assets/apple-touch-icon.png', size: 180 },
+	// For the web app manifest (src/routes/manifest.webmanifest).
+	{ path: 'src/lib/assets/icon-192.png', size: 192 },
+	{ path: 'src/lib/assets/icon-512.png', size: 512 }
+];
 
-// iOS rounds the corners itself, so the touch icon is a full square.
-const squareFavicon = readFileSync(FAVICON_PATH, 'utf8').replace(/\srx="[^"]*"/, '');
+// Phones round the corners themselves, so home-screen icons are full squares.
+const squareFavicon = Buffer.from(readFileSync(FAVICON_PATH, 'utf8').replace(/\srx="[^"]*"/, ''));
 
-await sharp(Buffer.from(squareFavicon), { density: 600 })
-	.resize(TOUCH_ICON_SIZE, TOUCH_ICON_SIZE)
-	.png()
-	.toFile(TOUCH_ICON_PATH);
-console.log(`Wrote ${TOUCH_ICON_PATH}`);
+for (const { path, size } of ICONS) {
+	await sharp(squareFavicon, { density: 600 }).resize(size, size).png().toFile(path);
+	console.log(`Wrote ${path}`);
+}

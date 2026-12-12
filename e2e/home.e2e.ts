@@ -46,6 +46,32 @@ test.describe('home page', () => {
 		}
 	});
 
+	test('offers a web app manifest, so the site opens like an app from a home screen', async ({
+		page,
+		request
+	}) => {
+		const link = page.locator('head link[rel="manifest"]');
+		await expect(link).toHaveCount(1);
+		const manifestUrl = new URL((await link.getAttribute('href')) ?? '', page.url());
+
+		const response = await request.get(manifestUrl.toString());
+		expect(response.ok()).toBe(true);
+		const manifest = (await response.json()) as {
+			name: string;
+			display: string;
+			start_url: string;
+			icons: { src: string; sizes: string }[];
+		};
+		expect(manifest.name).toBe('Summit Ridge Roofing');
+		expect(manifest.display).toBe('standalone');
+		expect(new URL(manifest.start_url, manifestUrl).pathname).toBe(new URL(page.url()).pathname);
+		expect(manifest.icons.map((icon) => icon.sizes)).toEqual(['192x192', '512x512']);
+		for (const icon of manifest.icons) {
+			const iconResponse = await request.get(new URL(icon.src, manifestUrl).toString());
+			expect(iconResponse.ok(), icon.src).toBe(true);
+		}
+	});
+
 	test('tints the browser bar to match the page in light and dark mode', async ({ page }) => {
 		const themeColors = page.locator('head meta[name="theme-color"]');
 

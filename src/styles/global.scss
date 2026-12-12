@@ -25,6 +25,24 @@ html {
 	scroll-behavior: smooth;
 }
 
+// Touch details that make controls feel native: no double-tap zoom delay, no gray flash on tap,
+// and no accidental text selection on a long press. Running text stays selectable.
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+button,
+summary {
+	user-select: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

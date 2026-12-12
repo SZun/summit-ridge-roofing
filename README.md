@@ -28,14 +28,15 @@ pnpm dev
 | `pnpm lint`                   | Runs Prettier, ESLint and Stylelint (including BEM)                               |
 | `pnpm check`                  | Type-checks with svelte-check                                                     |
 | `pnpm theme <brand> <accent>` | Regenerates the Material 3 light and dark colors from a brand color and an accent |
-| `pnpm icons`                  | Renders the Apple touch icon from `src/lib/assets/favicon.svg`                    |
+| `pnpm icons`                  | Renders the home-screen icons from `src/lib/assets/favicon.svg`                   |
 
 ## Customizing a fork
 
 - **Business details:** `src/lib/site.ts` (name, phone, email, hours, service area, address, license)
+- **Page copy:** `src/lib/content.ts` (services, reviews, steps, towns, questions). The reviews are examples: replace them with real ones before going live.
 - **Brand colors:** `pnpm theme 1f3a5f e8892b` (your brand hex, then an accent hex). This rewrites `src/styles/m3-theme.css`. The brand color drives the Material roles, and the accent becomes the call-to-action color (`--app-cta`) used only on estimate buttons. The axe e2e tests confirm the result meets WCAG AA contrast.
 - **Favicon:** edit the colors in `src/lib/assets/favicon.svg` to match, then run `pnpm icons`.
-- **Typeface:** Archivo variable (`@fontsource-variable/archivo`), set through `--m3-font` in `src/styles/m3.css`. Display type uses its expanded width through the `display-type` mixin.
+- **Typeface:** Archivo variable (`@fontsource-variable/archivo`), set through `--m3-font` in `src/styles/m3.css`. Components set type through the `type()` mixin.
 - **Layout and type tokens:** `src/styles/_tokens.scss`
 
 ## Deploying

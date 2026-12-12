@@ -40,7 +40,7 @@ ESLint enforces the mechanical part: `complexity ≤ 8`, `max-depth 3`, `max-par
 
 ## Styling: SCSS + BEM + Material 3
 
-- **Components use `<style lang="scss">`.** Tokens (`$space-md`, `$container-max-width`) and mixins (`respond-to(md)`, `visually-hidden`, `focus-ring`) are injected automatically from `src/styles/_index.scss`. Use the Sass module system (`@use`/`@forward`), never `@import`.
+- **Components use `<style lang="scss">`.** Tokens (`$space-4`, `$section-padding`) and mixins (`respond-to(md)`, `visually-hidden`, `focus-ring`) are injected automatically from `src/styles/_index.scss`. Use the Sass module system (`@use`/`@forward`), never `@import`.
 - **Our own markup uses BEM:** `.block`, `.block__element`, `.block--modifier`. The block name is the component name in kebab-case (`ContactForm.svelte` → `.contact-form`). Stylelint enforces the pattern.
 - **Never restyle Material components.** m3-svelte components don't accept a `class` prop, and their internals aren't ours. Customize Material only through:
   - the generated color roles (`--m3c-*`), via `pnpm theme <brand> <accent>`
@@ -48,6 +48,7 @@ ESLint enforces the mechanical part: `complexity ≤ 8`, `max-depth 3`, `max-par
   - component props
   - layout on our own BEM wrapper elements (for example `gap` on the parent)
 - **Type comes only from `@include type(<role>)`.** The roles live in `$type-roles` in `src/styles/_tokens.scss` and use Material 3 names (`display-large`, `headline-large`, `title-large`, `body-large`, `label-large`, …). Stylelint bans `font-*`, `line-height`, `letter-spacing` and `@apply` in components. To change the type, change the role, not the component. The plain roles mirror m3-svelte's values, and `src/styles/typography.test.ts` fails if they drift.
+- **Spacing comes only from tokens.** The scale is a 4px grid (`$space-1` = 4px … `$space-16` = 64px). Every band uses `$section-padding`, blocks inside a section are separated by `$section-gap`, cards and panels use `$card-padding`, and grids use `$gutter`. Stylelint rejects raw lengths in `padding`, `margin` and `gap` in components.
 - **Material CSS stays plain CSS.** `src/styles/m3.css` uses native CSS `@function`/`@apply`, which must not go through Sass. Don't rename it to `.scss`.
 - **`pnpm build` fails if compiled CSS contains raw Sass** (`scripts/verify-css.js`).
 

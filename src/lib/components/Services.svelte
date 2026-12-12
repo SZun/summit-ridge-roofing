@@ -48,14 +48,13 @@
 		--m3-card-shape: var(--m3-shape-large-increased);
 
 		display: grid;
-		gap: $space-md;
+		gap: $gutter;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 
 		@include respond-to(sm) {
 			grid-template-columns: repeat(2, 1fr);
-			gap: $gutter;
 		}
 
 		@include respond-to(lg) {
@@ -70,15 +69,15 @@
 	.services__card {
 		display: flex;
 		flex-direction: column;
-		gap: $space-md;
+		gap: $space-4;
 		height: 100%;
-		padding: $space-sm;
+		padding: $space-2;
 	}
 
 	.services__title {
 		@include type(title-large);
 
-		margin: $space-sm 0 0;
+		margin: $space-2 0 0;
 		color: var(--m3c-on-surface);
 	}
 
@@ -95,7 +94,7 @@
 		--m3c-on-primary: var(--m3c-tertiary-container-subtle);
 
 		display: grid;
-		margin-block-start: 3rem;
+		margin-block-start: $section-gap;
 		overflow: hidden;
 		border-radius: $shape-extra-large-increased;
 		background-color: var(--m3c-tertiary-container-subtle);
@@ -120,13 +119,16 @@
 	.storm-callout__body {
 		display: flex;
 		flex-direction: column;
-		gap: $space-md;
+		gap: $space-4;
 		align-items: flex-start;
-		padding: $space-lg;
+		padding: $card-padding;
+
+		@include respond-to(sm) {
+			padding: $space-8;
+		}
 
 		@include respond-to(md) {
 			justify-content: center;
-			padding: 3rem;
 		}
 	}
 
@@ -140,6 +142,6 @@
 		@include type(body-large);
 		@include readable-measure;
 
-		margin: 0 0 $space-sm;
+		margin: 0 0 $space-2;
 	}
 </style>

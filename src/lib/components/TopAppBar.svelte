@@ -44,13 +44,13 @@
 
 		&:focus {
 			position: fixed;
-			top: $space-sm;
-			left: $space-sm;
+			top: $space-2;
+			left: $space-2;
 			z-index: 20;
 			width: auto;
 			height: auto;
 			margin: 0;
-			padding: $space-sm $space-md;
+			padding: $space-2 $space-4;
 			clip-path: none;
 			border-radius: var(--m3-shape-full);
 			background-color: var(--m3c-inverse-surface);
@@ -79,7 +79,7 @@
 			'brand actions'
 			'nav nav';
 		align-items: center;
-		column-gap: $space-md;
+		column-gap: $space-4;
 		min-height: 72px;
 
 		@include respond-to(md) {
@@ -91,7 +91,7 @@
 	.top-app-bar__brand {
 		display: inline-flex;
 		grid-area: brand;
-		gap: $space-sm;
+		gap: $space-2;
 		align-items: center;
 		min-width: 0;
 		min-height: $tap-target-min;
@@ -126,8 +126,8 @@
 	.top-app-bar__nav {
 		display: flex;
 		grid-area: nav;
-		gap: $space-xs;
-		padding-block-end: $space-sm;
+		gap: $space-1;
+		padding-block-end: $space-2;
 		overflow-x: auto;
 
 		@include respond-to(md) {
@@ -143,7 +143,7 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: $tap-target-min;
-		padding-inline: $space-md;
+		padding-inline: $space-4;
 		border-radius: var(--m3-shape-full);
 		color: var(--m3c-on-surface-variant);
 		text-decoration: none;
@@ -152,7 +152,7 @@
 	.top-app-bar__actions {
 		display: flex;
 		grid-area: actions;
-		gap: $space-sm;
+		gap: $space-2;
 		align-items: center;
 	}
 
@@ -171,7 +171,7 @@
 		@include type(label-large);
 
 		display: inline-flex;
-		gap: $space-sm;
+		gap: $space-2;
 		align-items: center;
 		justify-content: center;
 		min-width: 56px;
@@ -182,7 +182,7 @@
 		text-decoration: none;
 
 		@include respond-to(lg) {
-			padding-inline: 1.5rem;
+			padding-inline: $space-6;
 		}
 	}
 

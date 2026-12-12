@@ -1,8 +1,6 @@
 <script lang="ts">
 	import iconCall from '@ktibow/iconset-material-symbols/call-outline-rounded';
 	import iconCheck from '@ktibow/iconset-material-symbols/check-rounded';
-	import iconVerifiedUser from '@ktibow/iconset-material-symbols/verified-user-outline-rounded';
-	import iconPremium from '@ktibow/iconset-material-symbols/workspace-premium-outline-rounded';
 	import { Button, Icon } from 'm3-svelte';
 	import heroPhoto from '#lib/assets/photos/hero-house.jpg?enhanced';
 	import { hero, sectionIds } from '#lib/content.ts';
@@ -37,43 +35,26 @@
 				sizes="(min-width: 1200px) 560px, (min-width: 840px) 45vw, 100vw"
 				fetchpriority="high"
 			/>
-			<div class="hero__trust">
-				<p class="hero__trust-item">
-					<span class="hero__trust-icon"><Icon icon={iconVerifiedUser} size={24} /></span><span>
-						Licensed and insured
-					</span>
-				</p>
-				<p class="hero__trust-item">
-					<span class="hero__trust-icon"><Icon icon={iconPremium} size={24} /></span><span>
-						10-year warranty
-					</span>
-				</p>
-			</div>
 		</div>
 	</div>
 </section>
 
 <style lang="scss">
 	.hero {
-		padding-block: $space-lg $section-padding-compact;
+		padding-block: $section-padding;
 		background-color: var(--m3c-primary-container);
 		color: var(--m3c-primary-fixed);
-
-		@include respond-to(md) {
-			padding-block: $space-xl $section-padding-expanded;
-		}
 	}
 
 	.hero__inner {
 		@include content-column;
 
 		display: grid;
-		gap: 3rem;
+		gap: $section-gap;
 		align-items: center;
 
 		@include respond-to(md) {
 			grid-template-columns: 7fr 5fr;
-			gap: $gutter * 2;
 		}
 	}
 
@@ -89,7 +70,7 @@
 		@include readable-measure;
 
 		max-width: 52ch;
-		margin: $space-lg 0 0;
+		margin: $space-8 0 0;
 	}
 
 	.hero__actions {
@@ -97,15 +78,15 @@
 
 		display: flex;
 		flex-wrap: wrap;
-		gap: $space-sm $space-md;
-		margin-block-start: $space-lg;
+		gap: $space-2 $space-4;
+		margin-block-start: $space-8;
 	}
 
 	.hero__highlights {
 		display: flex;
 		flex-wrap: wrap;
-		gap: $space-sm $space-lg;
-		margin: $space-lg 0 0;
+		gap: $space-2 $space-8;
+		margin: $space-8 0 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -114,13 +95,13 @@
 		@include type(label-large);
 
 		display: inline-flex;
-		gap: $space-xs;
+		gap: $space-1;
 		align-items: center;
 	}
 
 	.hero__media {
 		position: relative;
-		margin-block-end: $space-lg;
+		margin-block-end: $space-8;
 
 		@include respond-to(md) {
 			margin-block-end: 0;
@@ -142,39 +123,6 @@
 		@media (prefers-reduced-motion: reduce) {
 			animation: none;
 		}
-	}
-
-	.hero__trust {
-		position: absolute;
-		bottom: -$space-lg;
-		left: $space-md;
-		display: grid;
-		gap: $space-sm;
-		padding: $space-md 1.25rem;
-		border-radius: var(--m3-shape-large);
-		background-color: var(--m3c-surface-container-lowest);
-		color: var(--m3c-on-surface);
-		box-shadow: var(--m3-elevation-2);
-
-		@include respond-to(md) {
-			bottom: $space-lg;
-			left: -$space-lg;
-		}
-	}
-
-	.hero__trust-item {
-		@include type(title-small);
-
-		display: flex;
-		gap: $space-sm;
-		align-items: center;
-		margin: 0;
-		color: var(--m3c-on-surface);
-	}
-
-	.hero__trust-icon {
-		display: grid;
-		color: var(--m3c-primary);
 	}
 
 	@keyframes hero-photo-enter {

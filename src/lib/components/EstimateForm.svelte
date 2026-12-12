@@ -211,7 +211,7 @@
 
 	.estimate-form__grid {
 		display: grid;
-		gap: $space-md;
+		gap: $space-4;
 
 		@include respond-to(sm) {
 			grid-template-columns: 1fr 1fr;
@@ -220,7 +220,7 @@
 
 	.estimate-form__field {
 		display: grid;
-		gap: $space-xs;
+		gap: $space-1;
 		align-content: start;
 	}
 
@@ -232,10 +232,10 @@
 		@include type(body-small);
 
 		display: flex;
-		gap: $space-xs;
+		gap: $space-1;
 		align-items: center;
 		margin: 0;
-		padding-inline: $space-md;
+		padding-inline: $space-4;
 		color: var(--m3c-error);
 	}
 
@@ -247,10 +247,10 @@
 		@include type(body-medium);
 
 		display: flex;
-		gap: $space-sm;
+		gap: $space-2;
 		align-items: center;
-		margin: $space-lg 0 0;
-		padding: $space-md;
+		margin: $space-8 0 0;
+		padding: $space-4;
 		border-radius: var(--m3-shape-medium);
 		background-color: var(--m3c-error-container);
 		color: var(--m3c-on-error-container);
@@ -261,9 +261,9 @@
 
 		display: flex;
 		flex-wrap: wrap;
-		gap: $space-md;
+		gap: $space-4;
 		align-items: center;
-		margin-block-start: $space-lg;
+		margin-block-start: $space-8;
 	}
 
 	.estimate-form__privacy {
@@ -276,9 +276,9 @@
 
 	.estimate-form__confirmation {
 		display: grid;
-		gap: $space-md;
+		gap: $space-4;
 		justify-items: start;
-		padding-block: $space-lg;
+		padding-block: $space-8;
 		animation: confirmation-enter 500ms var(--m3-timing-function-emphasized-decel) both;
 
 		@media (prefers-reduced-motion: reduce) {
@@ -309,7 +309,7 @@
 		@include type(body-medium);
 
 		margin: 0;
-		padding: $space-sm $space-md;
+		padding: $space-2 $space-4;
 		border-radius: var(--m3-shape-small);
 		background-color: var(--m3c-secondary-container);
 		color: var(--m3c-on-secondary-container);

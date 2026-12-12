@@ -28,12 +28,8 @@
 
 <style lang="scss">
 	.section {
-		padding-block: $section-padding-compact;
+		padding-block: $section-padding;
 		scroll-margin-top: $app-bar-height;
-
-		@include respond-to(md) {
-			padding-block: $section-padding-expanded;
-		}
 	}
 
 	.section--surface {
@@ -52,11 +48,12 @@
 		@include content-column;
 	}
 
+	// Headings center over the content on wide windows; running text below stays left-aligned.
 	.section__header {
-		margin-block-end: $space-lg;
+		margin-block-end: $section-gap;
 
 		@include respond-to(md) {
-			margin-block-end: 3rem;
+			text-align: center;
 		}
 	}
 
@@ -71,7 +68,11 @@
 		@include type(lead);
 		@include readable-measure;
 
-		margin: $space-md 0 0;
+		margin: $space-4 0 0;
 		color: var(--m3c-on-surface-variant);
+
+		@include respond-to(md) {
+			margin-inline: auto;
+		}
 	}
 </style>

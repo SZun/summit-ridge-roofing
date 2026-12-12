@@ -32,7 +32,7 @@
 
 <style lang="scss">
 	.site-footer {
-		padding-block: 3rem;
+		padding-block: $section-gap;
 		background-color: var(--m3c-inverse-surface);
 		color: var(--m3c-inverse-on-surface);
 	}
@@ -41,7 +41,7 @@
 		@include content-column;
 
 		display: grid;
-		gap: $space-lg;
+		gap: $space-8;
 
 		@include respond-to(md) {
 			grid-template-columns: 1fr 1fr 1fr;
@@ -51,7 +51,7 @@
 
 	.site-footer__brand {
 		display: flex;
-		gap: $space-sm;
+		gap: $space-2;
 		align-items: center;
 	}
 
@@ -73,13 +73,13 @@
 		@include type(body-medium);
 
 		display: grid;
-		gap: $space-xs;
+		gap: $space-1;
 		font-style: normal;
 	}
 
 	.site-footer__legal {
 		display: grid;
-		gap: $space-sm;
+		gap: $space-2;
 	}
 
 	.site-footer__text {

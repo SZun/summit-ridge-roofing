@@ -32,11 +32,10 @@
 <style lang="scss">
 	.about__layout {
 		display: grid;
-		gap: 3rem;
+		gap: $section-gap;
 
 		@include respond-to(md) {
 			grid-template-columns: 1fr 1fr;
-			gap: $gutter * 3;
 		}
 	}
 
@@ -44,24 +43,24 @@
 		@include type(lead);
 		@include readable-measure;
 
-		margin: 0 0 $space-md;
+		margin: 0 0 $space-4;
 		color: var(--m3c-on-surface);
 	}
 
 	.about__commitments {
-		padding: $space-sm;
+		padding: $space-2;
 		border-radius: $shape-extra-large-increased;
 		background-color: var(--m3c-surface-container-lowest);
 
 		@include respond-to(sm) {
-			padding: $space-md;
+			padding: $space-4;
 		}
 	}
 
 	.about__commitments-title {
 		@include type(title-large);
 
-		margin: $space-sm $space-md $space-md;
+		margin: $space-2 $space-4 $space-4;
 	}
 
 	.about__list {
@@ -72,9 +71,9 @@
 
 	.about__item {
 		display: flex;
-		gap: $space-md;
+		gap: $space-4;
 		align-items: flex-start;
-		padding: $space-md;
+		padding: $space-4;
 
 		& + & {
 			border-top: 1px solid var(--m3c-outline-variant);
@@ -88,7 +87,7 @@
 
 	.about__item-text {
 		display: grid;
-		gap: $space-xs;
+		gap: $space-1;
 	}
 
 	.about__item-title {

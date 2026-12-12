@@ -53,13 +53,12 @@
 <style lang="scss">
 	.estimate {
 		display: grid;
-		gap: $space-lg;
+		gap: $section-gap;
 
 		// The form comes first in reading order (it's why visitors came); wide layouts show contact on the left.
 		@include respond-to(md) {
 			grid-template-columns: 5fr 7fr;
 			grid-template-areas: 'contact panel';
-			gap: $gutter * 2;
 			align-items: start;
 		}
 	}
@@ -82,7 +81,7 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: $tap-target-min;
-		margin-block: $space-sm $space-lg;
+		margin-block: $space-2 $space-8;
 		color: var(--m3c-primary);
 		text-decoration-thickness: 2px;
 		text-underline-offset: 6px;
@@ -90,7 +89,7 @@
 
 	.estimate__details {
 		display: grid;
-		gap: 1.25rem;
+		gap: $space-4;
 		margin: 0;
 	}
 
@@ -98,7 +97,7 @@
 		@include type(label-large);
 
 		display: flex;
-		gap: $space-sm;
+		gap: $space-2;
 		align-items: center;
 		color: var(--m3c-on-surface-variant);
 	}
@@ -106,7 +105,7 @@
 	.estimate__detail-value {
 		@include type(body-large);
 
-		margin: $space-xs 0 0 28px;
+		margin: $space-1 0 0 calc($icon-size-small + $space-2);
 		color: var(--m3c-on-surface);
 	}
 
@@ -116,17 +115,16 @@
 	}
 
 	.estimate__panel {
-		padding: $space-lg $space-md;
+		padding: $card-padding;
 		border-radius: var(--m3-shape-extra-large);
 		background-color: var(--m3c-surface-container-lowest);
 
 		@include respond-to(sm) {
-			padding: $space-lg;
+			padding: $space-8;
 		}
 
 		@include respond-to(md) {
 			grid-area: panel;
-			padding: 2.5rem;
 		}
 	}
 </style>

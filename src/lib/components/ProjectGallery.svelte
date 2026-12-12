@@ -96,7 +96,7 @@
 	.gallery__figure {
 		display: flex;
 		flex-direction: column;
-		gap: $space-sm;
+		gap: $space-2;
 		height: 100%;
 		margin: 0;
 
@@ -123,10 +123,10 @@
 	.gallery__caption {
 		display: flex;
 		flex-wrap: wrap;
-		gap: $space-xs $space-sm;
+		gap: $space-1 $space-2;
 		align-items: baseline;
 		justify-content: space-between;
-		padding-inline: $space-xs;
+		padding-inline: $space-1;
 	}
 
 	.gallery__caption-title {

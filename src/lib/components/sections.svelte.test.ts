@@ -57,12 +57,12 @@ describe('Hero', () => {
 		);
 	});
 
-	it('shows a described photo and the trust credentials', () => {
+	it('shows a described photo with no badge floating over it', () => {
 		render(Hero);
 
 		expect(screen.getByRole('img', { name: /house/i })).toBeInTheDocument();
-		expect(screen.getByText('Licensed and insured')).toBeInTheDocument();
-		expect(screen.getByText('10-year warranty')).toBeInTheDocument();
+		expect(screen.queryByText('Licensed and insured')).not.toBeInTheDocument();
+		expect(screen.queryByText('10-year warranty')).not.toBeInTheDocument();
 	});
 });
 

@@ -22,14 +22,14 @@
 		@include type(label-large);
 
 		position: fixed;
-		right: $space-md;
-		bottom: $space-md;
+		right: $space-4;
+		bottom: $space-4;
 		z-index: 5;
 		display: inline-flex;
-		gap: 12px;
+		gap: $space-3;
 		align-items: center;
 		height: 56px;
-		padding-inline: $space-md 1.25rem;
+		padding-inline: $space-4 $space-6;
 		border-radius: var(--m3-shape-large);
 		background-color: var(--app-cta);
 		color: var(--app-on-cta);

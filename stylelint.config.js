@@ -44,6 +44,14 @@ export default {
 							`Set "${property}" with @include type(<role>), not directly.`
 					}
 				],
+				// Spacing comes from the scale in src/styles/_tokens.scss ($space-*, $section-padding, …).
+				'declaration-property-value-disallowed-list': [
+					{ '/^(padding|margin|gap|row-gap|column-gap|inset)/': ['/\\d(px|rem|em)\\b/'] },
+					{
+						message: (/** @type {string} */ property) =>
+							`Use a spacing token for "${property}", not a raw length.`
+					}
+				],
 				'at-rule-disallowed-list': [
 					['apply'],
 					{ message: () => 'Use @include type(<role>) instead of @apply --m3-*.' }

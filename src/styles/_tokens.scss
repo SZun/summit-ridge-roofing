@@ -1,10 +1,15 @@
 // Design tokens for layout and type. Colors, shape and elevation come from Material 3 (--m3c-*, --m3-*).
 
-$space-xs: 0.25rem;
-$space-sm: 0.5rem;
-$space-md: 1rem;
-$space-lg: 2rem;
-$space-xl: 4rem;
+// Spacing scale on a 4px grid. Components use only these (stylelint bans raw lengths in padding, margin
+// and gap). The step number is the size in 4px units: $space-6 is 24px.
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-6: 1.5rem;
+$space-8: 2rem;
+$space-12: 3rem;
+$space-16: 4rem;
 
 $container-max-width: 72rem;
 $tap-target-min: 44px;
@@ -89,12 +94,22 @@ $type-roles: (
 );
 
 // Material 3 window size classes: margins and section rhythm.
-$margin-compact: 16px;
-$margin-wide: 24px;
-$gutter: 24px;
+$margin-compact: $space-4;
+$margin-wide: $space-6;
+$gutter: $space-6;
 $content-max-width: 1200px;
-$section-padding-compact: 64px;
-$section-padding-expanded: 112px;
+
+// One vertical rhythm for every band (hero, sections, footer): 56px at a 360px viewport to 96px at 1280px.
+$section-padding: clamp(3.5rem, 2.5217rem + 4.3478vw, 6rem);
+
+// Space between a section's heading block and its content, and between stacked blocks within a section.
+$section-gap: clamp(2rem, 1.6087rem + 1.7391vw, 3rem);
+
+// Inner padding of cards and panels.
+$card-padding: $space-6;
+
+// Small inline icons (Icon size={20}); text beside them indents by this plus $space-2.
+$icon-size-small: 20px;
 $app-bar-height: 64px;
 
 // Material 3 Expressive shape additions (m3-svelte ships the baseline scale as --m3-shape-*).

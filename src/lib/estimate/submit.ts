@@ -1,4 +1,10 @@
-import { serviceLabel, type EstimateRequest } from './fields';
+import {
+	insuranceOptions,
+	optionLabel,
+	serviceLabel,
+	timingOptions,
+	type EstimateRequest
+} from './fields';
 
 export type SubmitResult = { status: 'sent' } | { status: 'demo' } | { status: 'failed' };
 
@@ -27,6 +33,16 @@ export async function submitEstimateRequest(
 	}
 }
 
-function toPayload({ name, phone, email, zip, service, message }: EstimateRequest) {
-	return { name, phone, email, zip, service: serviceLabel(service), message };
+function toPayload(request: EstimateRequest) {
+	const { name, phone, email, zip, service, insurance, timing, message } = request;
+	return {
+		name,
+		phone,
+		email,
+		zip,
+		service: serviceLabel(service),
+		insurance: optionLabel(insuranceOptions, insurance),
+		timing: optionLabel(timingOptions, timing),
+		message
+	};
 }

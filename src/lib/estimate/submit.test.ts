@@ -9,6 +9,8 @@ const request: EstimateRequest = {
 	zip: '80401',
 	service: 'repair',
 	message: 'A few shingles blew off.',
+	insurance: 'yes',
+	timing: 'leaking-now',
 	website: ''
 };
 
@@ -42,6 +44,8 @@ describe('submitEstimateRequest', () => {
 			email: 'jordan@example.com',
 			zip: '80401',
 			service: 'Repair',
+			insurance: 'Yes, I have or will file a claim',
+			timing: 'It is leaking now',
 			message: 'A few shingles blew off.'
 		});
 	});

@@ -1,5 +1,6 @@
 // Example page copy for the fictional Summit Ridge Roofing. Forks rewrite this file.
 import type { IconifyIcon } from '@iconify/types';
+import type { ServiceValue } from './estimate/fields.ts';
 import iconCheckCircle from '@ktibow/iconset-material-symbols/check-circle-outline-rounded';
 import iconConstruction from '@ktibow/iconset-material-symbols/construction-rounded';
 import iconHandyman from '@ktibow/iconset-material-symbols/handyman-outline';
@@ -13,6 +14,8 @@ export interface NavLink {
 }
 
 export interface Service {
+	/** The option to preselect when a visitor asks for an estimate from this service. */
+	estimateService: ServiceValue;
 	title: string;
 	description: string;
 	icon: IconifyIcon;
@@ -68,24 +71,28 @@ export const hero = {
 
 export const services: Service[] = [
 	{
+		estimateService: 'replacement',
 		title: 'Roof replacement',
 		description:
 			'Tear-off to final walk-through in as little as two days, with impact-rated shingles or standing-seam metal.',
 		icon: iconRoofing
 	},
 	{
+		estimateService: 'repair',
 		title: 'Repairs',
 		description:
 			'Missing shingles, leaks around chimneys and vents, damaged flashing. Fixed fast, before water gets in.',
 		icon: iconHandyman
 	},
 	{
+		estimateService: 'storm-damage',
 		title: 'Storm and hail damage',
 		description:
 			'We photograph every bruise and crack, meet your adjuster on the roof and handle the paperwork with you.',
 		icon: iconThunderstorm
 	},
 	{
+		estimateService: 'inspection',
 		title: 'Inspections',
 		description:
 			'A free, honest look at your roof after a storm or before you buy a home, with a written report.',

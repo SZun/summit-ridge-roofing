@@ -9,6 +9,8 @@ const validRequest: EstimateRequest = {
 	zip: '80401',
 	service: 'storm-damage',
 	message: '',
+	insurance: '',
+	timing: '',
 	website: ''
 };
 

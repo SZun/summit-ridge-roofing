@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Set while the phone estimate sheet is open, so the Back button closes it. */
+			estimateSheet?: boolean;
+		}
 		// interface Platform {}
 	}
 }

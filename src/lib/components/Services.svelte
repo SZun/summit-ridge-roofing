@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Button } from 'm3-svelte';
+	import iconChevron from '@ktibow/iconset-material-symbols/chevron-right-rounded';
+	import { Button, Icon } from 'm3-svelte';
 	import stormPhoto from '#lib/assets/photos/storm-damage.jpg?enhanced';
 	import { sectionIds, services, stormCallout } from '#lib/content.ts';
 	import IconBadge from './IconBadge.svelte';
@@ -14,9 +15,16 @@
 	<ul class="services__grid">
 		{#each services as service (service.title)}
 			<li class="services__item">
-				<span class="services__icon"><IconBadge icon={service.icon} size={56} /></span>
-				<h3 class="services__title">{service.title}</h3>
-				<p class="services__text">{service.description}</p>
+				<a
+					class="services__link m3-layer"
+					href="#{sectionIds.estimate}"
+					data-service={service.estimateService}
+				>
+					<span class="services__icon"><IconBadge icon={service.icon} size={56} /></span>
+					<h3 class="services__title">{service.title}</h3>
+					<p class="services__text">{service.description}</p>
+					<span class="services__chevron"><Icon icon={iconChevron} size={24} /></span>
+				</a>
 			</li>
 		{/each}
 	</ul>
@@ -49,6 +57,8 @@
 
 		@include below(sm) {
 			@include card;
+
+			overflow: hidden;
 		}
 
 		@include respond-to(sm) {
@@ -64,16 +74,24 @@
 
 	.services__item {
 		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: $space-1 $space-4;
-		align-items: start;
-		padding: $space-4;
 
 		@include below(sm) {
 			& + & {
 				border-top: 1px solid var(--m3c-outline-variant);
 			}
 		}
+	}
+
+	/* Each service leads to an estimate for that service. */
+	.services__link {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		gap: $space-1 $space-4;
+		align-items: start;
+		padding: $space-4;
+		color: inherit;
+		text-decoration: none;
 
 		@include respond-to(sm) {
 			display: flex;
@@ -82,6 +100,18 @@
 			padding: $space-6;
 			border-radius: var(--m3-shape-large-increased);
 			background-color: var(--m3c-surface-container-highest);
+		}
+	}
+
+	.services__chevron {
+		display: grid;
+		grid-row: 1 / span 2;
+		grid-column: 3;
+		align-self: center;
+		color: var(--m3c-on-surface-variant);
+
+		@include respond-to(sm) {
+			display: none;
 		}
 	}
 

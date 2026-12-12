@@ -94,13 +94,15 @@ test.describe('home page', () => {
 		await expect.poll(stateLayerOpacity).toBeGreaterThanOrEqual(0.16);
 	});
 
-	test('takes the visitor from the hero to the estimate form', async ({ page }) => {
+	test('takes the visitor from the hero to the estimate form', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'Phones use the step-by-step sheet instead of the inline form');
 		await page.getByRole('link', { name: 'Get a free estimate' }).click();
 
 		await expect(estimateForm(page)).toBeInViewport();
 	});
 
-	test('explains what is missing when the form is sent empty', async ({ page }) => {
+	test('explains what is missing when the form is sent empty', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'Phones use the step-by-step sheet instead of the inline form');
 		const form = estimateForm(page);
 
 		await form.getByRole('button', { name: 'Send request' }).click();
@@ -110,7 +112,8 @@ test.describe('home page', () => {
 		await expectNoAccessibilityViolations(page);
 	});
 
-	test('confirms a request in demo mode', async ({ page }) => {
+	test('confirms a request in demo mode', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'Phones use the step-by-step sheet instead of the inline form');
 		await fillValidRequest(page);
 
 		await estimateForm(page).getByRole('button', { name: 'Send request' }).click();
@@ -186,6 +189,80 @@ test.describe('on a phone', () => {
 		const lastLine = await page.getByRole('contentinfo').getByText(/©/).boundingBox();
 		const bar = await actionBar(page).boundingBox();
 		expect((lastLine?.y ?? 0) + (lastLine?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+	});
+
+	test.describe('estimate sheet', () => {
+		const sheet = (page: Page) => page.getByRole('dialog', { name: 'Free estimate' });
+		const next = (page: Page) => sheet(page).getByRole('button', { name: 'Next' });
+
+		test('walks from the action bar to a confirmed request, one question at a time', async ({
+			page
+		}) => {
+			await actionBar(page).getByRole('link', { name: 'Free estimate' }).click();
+			await expect(sheet(page).getByText('Step 1 of 4')).toBeVisible();
+			await expect(sheet(page).getByRole('heading', { name: 'What do you need?' })).toBeFocused();
+
+			await sheet(page).getByText('Storm or hail damage').click();
+			await next(page).click();
+			await sheet(page).getByText('Not sure yet').click();
+			await next(page).click();
+			await sheet(page).getByText('Within a month').click();
+			await next(page).click();
+			await sheet(page)
+				.getByRole('textbox', { name: /^Full name/ })
+				.fill('Jordan Rivera');
+			await sheet(page)
+				.getByRole('textbox', { name: /^Mobile number/ })
+				.fill('303-555-0199');
+			await sheet(page)
+				.getByRole('textbox', { name: /^ZIP code/ })
+				.fill('80401');
+			await next(page).click();
+			await expect(sheet(page).getByText('Step 5 of 5')).toBeVisible();
+			await expect(sheet(page).getByText('Jordan Rivera')).toBeVisible();
+			await sheet(page).getByRole('button', { name: 'Send request' }).click();
+
+			await expect(sheet(page).getByRole('heading', { name: 'Request sent' })).toBeFocused();
+			await sheet(page).getByRole('button', { name: 'Done' }).click();
+			await expect(sheet(page)).toBeHidden();
+		});
+
+		test('opens with the service chosen when a service row is tapped', async ({ page }) => {
+			await page.getByRole('link', { name: /^Repairs/ }).click();
+
+			await expect(sheet(page).getByRole('radio', { name: 'Repair' })).toBeChecked();
+		});
+
+		test('fills the screen and has no accessibility violations', async ({ page }) => {
+			await page.getByRole('link', { name: 'Get a free estimate' }).click();
+			await expect(sheet(page)).toBeVisible();
+
+			const box = await sheet(page).boundingBox();
+			const viewport = page.viewportSize();
+			expect(box?.width).toBeCloseTo(viewport?.width ?? 0, 0);
+			expect(box?.height).toBeCloseTo(viewport?.height ?? 0, 0);
+			await expectNoAccessibilityViolations(page);
+		});
+
+		test('closes with the Back button and keeps the answers', async ({ page }) => {
+			await actionBar(page).getByRole('link', { name: 'Free estimate' }).click();
+			await sheet(page).getByText('Inspection', { exact: true }).click();
+
+			await page.goBack();
+			await expect(sheet(page)).toBeHidden();
+			await expect(page).toHaveURL(/\/$/);
+
+			await actionBar(page).getByRole('link', { name: 'Free estimate' }).click();
+			await expect(sheet(page).getByRole('radio', { name: 'Inspection' })).toBeChecked();
+		});
+
+		test('replaces the inline form with a button that starts the sheet', async ({ page }) => {
+			await expect(estimateForm(page)).toBeHidden();
+
+			await page.getByRole('link', { name: 'Start your free estimate' }).click();
+
+			await expect(sheet(page)).toBeVisible();
+		});
 	});
 
 	test('pins a one-row header with no section links', async ({ page }) => {

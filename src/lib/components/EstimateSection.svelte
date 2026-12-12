@@ -2,13 +2,14 @@
 	import iconLocation from '@ktibow/iconset-material-symbols/location-on-outline-rounded';
 	import iconMail from '@ktibow/iconset-material-symbols/mail-outline-rounded';
 	import iconSchedule from '@ktibow/iconset-material-symbols/schedule-outline-rounded';
-	import { Icon } from 'm3-svelte';
+	import { Button, Icon } from 'm3-svelte';
 	import { estimateSection, sectionIds } from '#lib/content.ts';
 	import { site } from '#lib/site.ts';
 	import EstimateForm from './EstimateForm.svelte';
 	import Section from './Section.svelte';
 
-	let { endpoint }: { endpoint: string } = $props();
+	/** `hasSheet`: phones answer in the step-by-step sheet, so the inline form gives way to a button. */
+	let { endpoint, hasSheet = false }: { endpoint: string; hasSheet?: boolean } = $props();
 
 	const details = [
 		{ icon: iconSchedule, label: 'Hours', value: site.hours },
@@ -23,9 +24,17 @@
 	tone="container"
 >
 	<div class="estimate">
-		<div class="estimate__panel">
+		<div class="estimate__panel" class:estimate__panel--has-sheet={hasSheet}>
 			<EstimateForm {endpoint} />
 		</div>
+		{#if hasSheet}
+			<div class="estimate__start">
+				<p class="estimate__start-text">Four quick questions. It takes about a minute.</p>
+				<Button variant="filled" size="m" href="#{sectionIds.estimate}">
+					Start your free estimate
+				</Button>
+			</div>
+		{/if}
 
 		<aside class="estimate__contact" aria-labelledby="estimate-call-title">
 			<h3 id="estimate-call-title" class="estimate__contact-title">{estimateSection.callTitle}</h3>
@@ -62,6 +71,32 @@
 			grid-template-areas: 'contact panel';
 			align-items: start;
 		}
+	}
+
+	.estimate__panel--has-sheet {
+		@include below(md) {
+			display: none;
+		}
+	}
+
+	.estimate__start {
+		@include card;
+		@include cta-colors;
+
+		display: grid;
+		gap: $space-4;
+		padding: $space-4;
+
+		@include respond-to(md) {
+			display: none;
+		}
+	}
+
+	.estimate__start-text {
+		@include type(body-large);
+
+		margin: 0;
+		color: var(--m3c-on-surface);
 	}
 
 	.estimate__contact {

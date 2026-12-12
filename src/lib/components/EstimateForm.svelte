@@ -257,6 +257,8 @@
 	}
 
 	.estimate-form__actions {
+		@include cta-colors;
+
 		display: flex;
 		flex-wrap: wrap;
 		gap: $space-md;

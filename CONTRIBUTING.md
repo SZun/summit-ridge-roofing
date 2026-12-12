@@ -43,7 +43,7 @@ ESLint enforces the mechanical part: `complexity ≤ 8`, `max-depth 3`, `max-par
 - **Components use `<style lang="scss">`.** Tokens (`$space-md`, `$container-max-width`) and mixins (`respond-to(md)`, `visually-hidden`, `focus-ring`) are injected automatically from `src/styles/_index.scss`. Use the Sass module system (`@use`/`@forward`), never `@import`.
 - **Our own markup uses BEM:** `.block`, `.block__element`, `.block--modifier`. The block name is the component name in kebab-case (`ContactForm.svelte` → `.contact-form`). Stylelint enforces the pattern.
 - **Never restyle Material components.** m3-svelte components don't accept a `class` prop, and their internals aren't ours. Customize Material only through:
-  - the generated color roles (`--m3c-*`), via `pnpm theme <hex>`
+  - the generated color roles (`--m3c-*`), via `pnpm theme <brand> <accent>`
   - Material tokens (`--m3-shape-*`, `--m3-elevation-*`) and type mixins (`@apply --m3-title-large;`)
   - component props
   - layout on our own BEM wrapper elements (for example `gap` on the parent)

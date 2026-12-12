@@ -15,7 +15,8 @@ SvelteKit 3 / Svelte 5 runes / TypeScript strict / Vite 8, `adapter-static`, m3-
 - `pnpm test:coverage`: Vitest once, with coverage thresholds
 - `pnpm test:e2e`: Playwright against `pnpm build && pnpm preview`
 - `pnpm lint`, `pnpm format`, `pnpm check`
-- `pnpm theme <hex>`: regenerate the Material color roles in `src/styles/m3-theme.css`
+- `pnpm theme <brand> <accent>`: regenerate the Material color roles and the CTA color in `src/styles/m3-theme.css`
+- `pnpm icons`: render the Apple touch icon from `src/lib/assets/favicon.svg`
 
 ## Gotchas
 

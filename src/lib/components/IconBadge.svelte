@@ -46,7 +46,7 @@
 	}
 
 	.icon-badge--primary {
-		color: var(--m3c-on-primary-container);
+		color: var(--m3c-primary-fixed);
 		fill: var(--m3c-primary-container);
 	}
 

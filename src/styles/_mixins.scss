@@ -11,6 +11,13 @@
 	}
 }
 
+/// Recolors filled m3-svelte buttons inside this element with the amber call-to-action color.
+/// Reserved for actions that lead to the estimate request, so the CTA is the only amber on the page.
+@mixin cta-colors {
+	--m3c-primary: var(--app-cta);
+	--m3c-on-primary: var(--app-on-cta);
+}
+
 @mixin visually-hidden {
 	position: absolute;
 	width: 1px;

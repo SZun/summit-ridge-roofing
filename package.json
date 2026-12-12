@@ -20,7 +20,8 @@
 		"test:unit": "vitest",
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "playwright test",
-		"test": "pnpm test:coverage && pnpm test:e2e"
+		"test": "pnpm test:coverage && pnpm test:e2e",
+		"icons": "node scripts/generate-icons.js"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
@@ -51,6 +52,7 @@
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.1.1",
 		"sass-embedded": "^1.109.0",
+		"sharp": "0.35.6",
 		"stylelint": "^18.2.0",
 		"stylelint-config-html": "^2.0.0",
 		"stylelint-config-standard-scss": "^18.0.0",

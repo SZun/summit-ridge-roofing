@@ -25,6 +25,19 @@ test.describe('home page', () => {
 		await expect(page).toHaveTitle(/Summit Ridge Roofing/);
 	});
 
+	test('links a favicon and an Apple touch icon that both load', async ({ page, request }) => {
+		for (const rel of ['icon', 'apple-touch-icon']) {
+			const link = page.locator(`head link[rel="${rel}"]`);
+			await expect(link, `link rel="${rel}"`).toHaveCount(1);
+			const href = await link.getAttribute('href');
+			expect(href, `link rel="${rel}"`).toBeTruthy();
+			// Vite inlines small images as data: URLs, which need no request.
+			if (href?.startsWith('data:image/')) continue;
+			const response = await request.get(new URL(href ?? '', page.url()).toString());
+			expect(response.ok(), `${rel} at ${href}`).toBe(true);
+		}
+	});
+
 	test('gives the hero actions at least a 44px tap target', async ({ page }) => {
 		const hero = page.getByRole('region', { name: 'Roofs built for Front Range hail' });
 		const actions = [

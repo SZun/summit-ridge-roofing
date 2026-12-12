@@ -91,16 +91,16 @@
 	}
 
 	.storm-callout {
-		/* Pair the filled button with this container: tertiary on tertiary-container. */
-		--m3c-primary: var(--m3c-tertiary);
-		--m3c-on-primary: var(--m3c-on-tertiary);
+		/* Pair the filled button with this container: its text color as the button, its fill as the label. */
+		--m3c-primary: var(--m3c-on-tertiary-container-subtle);
+		--m3c-on-primary: var(--m3c-tertiary-container-subtle);
 
 		display: grid;
 		margin-block-start: 3rem;
 		overflow: hidden;
 		border-radius: $shape-extra-large-increased;
-		background-color: var(--m3c-tertiary-container);
-		color: var(--m3c-on-tertiary-container);
+		background-color: var(--m3c-tertiary-container-subtle);
+		color: var(--m3c-on-tertiary-container-subtle);
 
 		@include respond-to(md) {
 			grid-template-columns: 2fr 3fr;

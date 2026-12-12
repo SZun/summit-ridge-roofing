@@ -57,7 +57,7 @@
 	.hero {
 		padding-block: $space-lg $section-padding-compact;
 		background-color: var(--m3c-primary-container);
-		color: var(--m3c-on-primary-container);
+		color: var(--m3c-primary-fixed);
 
 		@include respond-to(md) {
 			padding-block: $space-xl $section-padding-expanded;
@@ -92,6 +92,8 @@
 	}
 
 	.hero__actions {
+		@include cta-colors;
+
 		display: flex;
 		flex-wrap: wrap;
 		gap: $space-sm $space-md;

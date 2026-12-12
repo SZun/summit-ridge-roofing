@@ -160,6 +160,8 @@
 
 	// On compact windows the floating estimate button takes over this action.
 	.top-app-bar__estimate {
+		@include cta-colors;
+
 		display: none;
 
 		@include respond-to(sm) {

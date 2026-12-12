@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../styles/m3.css';
 	import '../styles/global.scss';
+	import touchIcon from '#lib/assets/apple-touch-icon.png';
 	import favicon from '#lib/assets/favicon.svg';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import TopAppBar from '#lib/components/TopAppBar.svelte';
@@ -10,7 +11,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<link rel="apple-touch-icon" href={touchIcon} />
 </svelte:head>
 
 <div id="top" class="app">

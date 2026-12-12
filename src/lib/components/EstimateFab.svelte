@@ -31,8 +31,8 @@
 		height: 56px;
 		padding-inline: $space-md 1.25rem;
 		border-radius: var(--m3-shape-large);
-		background-color: var(--m3c-primary-container);
-		color: var(--m3c-on-primary-container);
+		background-color: var(--app-cta);
+		color: var(--app-on-cta);
 		text-decoration: none;
 		box-shadow: var(--m3-elevation-3);
 		animation: fab-enter 300ms var(--m3-timing-function-emphasized-decel) both;

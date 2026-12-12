@@ -112,6 +112,12 @@ $card-padding: $space-6;
 $icon-size-small: 20px;
 $app-bar-height: 64px;
 
+// Height of the phone action bar: a 56px button plus $space-2 above and below.
+$tap-target-bar: 72px;
+
+// The iPhone home-indicator area (needs viewport-fit=cover in src/app.html); 0 elsewhere.
+$safe-area-bottom: env(safe-area-inset-bottom, 0px);
+
 // Material 3 Expressive shape additions (m3-svelte ships the baseline scale as --m3-shape-*).
 $shape-extra-large-increased: 32px;
 $shape-extra-extra-large: 48px;

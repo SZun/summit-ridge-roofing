@@ -51,6 +51,18 @@ test.describe('home page', () => {
 		}
 	});
 
+	test('visibly darkens or lightens a button under the pointer', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'Touch screens have no hover');
+		const button = page.getByRole('link', { name: 'Get a free estimate' });
+		const stateLayerOpacity = () =>
+			button.evaluate((element) => Number(getComputedStyle(element, '::after').opacity));
+		expect(await stateLayerOpacity()).toBe(0);
+
+		await button.hover();
+
+		await expect.poll(stateLayerOpacity).toBeGreaterThanOrEqual(0.16);
+	});
+
 	test('takes the visitor from the hero to the estimate form', async ({ page }) => {
 		await page.getByRole('link', { name: 'Get a free estimate' }).click();
 
@@ -77,20 +89,65 @@ test.describe('home page', () => {
 	});
 });
 
-test.describe('estimate shortcut on phones', () => {
-	test.skip(
-		({ isMobile }) => !isMobile,
-		'The floating estimate button only exists on compact screens'
-	);
+test.describe('on a phone', () => {
+	test.skip(({ isMobile }) => !isMobile, 'These layouts only apply to compact screens');
 
-	test('shows the floating estimate button until the form is on screen', async ({ page }) => {
+	// A page this long is about six and a half iPhone screens; it was more than eight before.
+	const MAX_PAGE_HEIGHT_PX = 5600;
+
+	const actionBar = (page: Page) => page.getByRole('navigation', { name: 'Quick actions' });
+
+	test.beforeEach(async ({ page }) => {
 		await page.goto('/');
-		const fab = page.getByRole('link', { name: 'Free estimate', exact: true });
-		await expect(fab).toBeVisible();
+	});
+
+	test('fits the headline and both actions on the first screen', async ({ page }) => {
+		const hero = page.getByRole('region', { name: 'Roofs built for Front Range hail' });
+
+		await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+		await expect(hero.getByRole('link', { name: 'Get a free estimate' })).toBeInViewport({
+			ratio: 1
+		});
+		await expect(hero.getByRole('link', { name: /^Call/ })).toBeInViewport({ ratio: 1 });
+	});
+
+	test('keeps the page short enough to scan', async ({ page }) => {
+		const height = await page.evaluate(() => document.documentElement.scrollHeight);
+
+		expect(height).toBeLessThanOrEqual(MAX_PAGE_HEIGHT_PX);
+	});
+
+	test('shows call and estimate actions after the hero, and hides them at the form', async ({
+		page
+	}) => {
+		await expect(actionBar(page)).toBeHidden();
+
+		await page.locator('#services').scrollIntoViewIfNeeded();
+		await expect(actionBar(page)).toBeVisible();
+		await expect(actionBar(page).getByRole('link', { name: /^Call/ })).toHaveAttribute(
+			'href',
+			'tel:+13035550142'
+		);
+		await expect(actionBar(page).getByRole('link', { name: 'Free estimate' })).toHaveAttribute(
+			'href',
+			'#estimate'
+		);
 
 		await estimateForm(page).scrollIntoViewIfNeeded();
+		await expect(actionBar(page)).toBeHidden();
+		await expect(page.locator('nav[aria-label="Quick actions"]')).toHaveAttribute('inert');
+	});
 
-		await expect(fab).toBeHidden();
+	test('tucks the header away while scrolling down and brings it back on scroll up', async ({
+		page
+	}) => {
+		const header = page.getByRole('banner');
+
+		await page.evaluate(() => window.scrollTo(0, 1200));
+		await expect(header).not.toBeInViewport();
+
+		await page.evaluate(() => window.scrollTo(0, 1100));
+		await expect(header).toBeInViewport();
 	});
 });
 

@@ -20,3 +20,18 @@
 	background-color: var(--m3c-surface);
 	color: var(--m3c-on-surface);
 }
+
+/*
+ * Stronger state layers than Material's 8%, so hover and press read clearly. The layer is tinted with the
+ * label color, so light buttons darken and dark buttons lighten. Press feedback applies on touch screens
+ * too. `html` raises specificity above m3-svelte's own rules in etc/layer.css.
+ */
+@media (hover: hover) {
+	html :hover.m3-layer::after {
+		opacity: 0.16;
+	}
+}
+
+html :active.m3-layer::after {
+	opacity: 0.24;
+}

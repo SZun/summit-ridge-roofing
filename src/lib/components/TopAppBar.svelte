@@ -4,16 +4,36 @@
 	import { Button, Icon } from 'm3-svelte';
 	import { navLinks, sectionIds } from '#lib/content.ts';
 	import { site } from '#lib/site.ts';
+	import { isHeaderVisible } from '#lib/visibility.ts';
 
-	let scrollY = $state(0);
-	const isScrolled = $derived(scrollY > 8);
+	let header: HTMLElement;
+	let previousY = 0;
+	let isScrolled = $state(false);
+	let isVisible = $state(true);
+
+	function onScroll() {
+		const currentY = window.scrollY;
+		isScrolled = currentY > 0;
+		isVisible = isHeaderVisible({
+			previousY,
+			currentY,
+			wasVisible: isVisible,
+			headerHeight: header.offsetHeight
+		});
+		previousY = currentY;
+	}
 </script>
 
-<svelte:window bind:scrollY />
+<svelte:window onscroll={onScroll} />
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="top-app-bar" class:top-app-bar--scrolled={isScrolled}>
+<header
+	bind:this={header}
+	class="top-app-bar"
+	class:top-app-bar--scrolled={isScrolled}
+	class:top-app-bar--tucked={!isVisible}
+>
 	<div class="top-app-bar__row">
 		<a class="top-app-bar__brand" href="#top" aria-label="{site.name} home">
 			<span class="top-app-bar__logo"><Icon icon={iconRoofing} size={22} /></span>
@@ -63,11 +83,27 @@
 		top: 0;
 		z-index: 10;
 		background-color: var(--m3c-surface);
-		transition: background-color 300ms var(--m3-timing-function-emphasized-decel);
+		transition:
+			background-color 300ms var(--m3-timing-function-emphasized-decel),
+			transform 300ms var(--m3-timing-function-emphasized-decel);
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
 	}
 
 	.top-app-bar--scrolled {
 		background-color: var(--m3c-surface-container);
+	}
+
+	// On compact windows the header slides away while reading down and returns on scroll up; the bottom
+	// action bar keeps the call and estimate actions in reach. It always returns for keyboard focus.
+	.top-app-bar--tucked:not(:focus-within) {
+		transform: translateY(-100%);
+
+		@include respond-to(md) {
+			transform: none;
+		}
 	}
 
 	.top-app-bar__row {

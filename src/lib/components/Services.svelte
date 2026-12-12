@@ -16,7 +16,7 @@
 			<li class="services__item">
 				<Card variant="filled">
 					<div class="services__card">
-						<IconBadge icon={service.icon} />
+						<span class="services__icon"><IconBadge icon={service.icon} size={56} /></span>
 						<h3 class="services__title">{service.title}</h3>
 						<p class="services__text">{service.description}</p>
 					</div>
@@ -66,19 +66,36 @@
 		display: grid;
 	}
 
+	/* Compact windows: a row with the icon beside the text. From `sm`: a card with the icon on top. */
 	.services__card {
-		display: flex;
-		flex-direction: column;
-		gap: $space-4;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: $space-1 $space-4;
+		align-items: start;
 		height: 100%;
-		padding: $space-2;
+
+		@include respond-to(sm) {
+			display: flex;
+			flex-direction: column;
+			gap: $space-4;
+			padding: $space-2;
+		}
+	}
+
+	.services__icon {
+		display: flex;
+		grid-row: span 2;
 	}
 
 	.services__title {
 		@include type(title-large);
 
-		margin: $space-2 0 0;
+		margin: 0;
 		color: var(--m3c-on-surface);
+
+		@include respond-to(sm) {
+			margin-block-start: $space-2;
+		}
 	}
 
 	.services__text {
@@ -108,7 +125,7 @@
 	.storm-callout__photo {
 		width: 100%;
 		height: 100%;
-		max-height: 240px;
+		max-height: 160px;
 		object-fit: cover;
 
 		@include respond-to(md) {

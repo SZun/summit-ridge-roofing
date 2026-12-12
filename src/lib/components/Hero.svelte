@@ -13,7 +13,7 @@
 			<h1 id="hero-title" class="hero__title">{hero.title}</h1>
 			<p class="hero__lead">{hero.lead}</p>
 
-			<div class="hero__actions">
+			<div id="hero-actions" class="hero__actions">
 				<Button variant="filled" size="m" href="#{sectionIds.estimate}">Get a free estimate</Button>
 				<Button variant="tonal" size="m" iconType="left" href="tel:{site.phone.e164}">
 					<Icon icon={iconCall} />Call {site.phone.display}
@@ -76,10 +76,19 @@
 	.hero__actions {
 		@include cta-colors;
 
-		display: flex;
-		flex-wrap: wrap;
+		/* On the navy band the tonal Call button uses the light brand blue, which stands out in light and dark. */
+		--m3c-secondary-container: var(--m3c-primary-fixed);
+		--m3c-on-secondary-container: var(--m3c-on-primary-fixed);
+
+		/* Full-width, stacked actions on compact windows; side by side from `sm`. */
+		display: grid;
 		gap: $space-2 $space-4;
 		margin-block-start: $space-8;
+
+		@include respond-to(sm) {
+			display: flex;
+			flex-wrap: wrap;
+		}
 	}
 
 	.hero__highlights {

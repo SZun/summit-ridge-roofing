@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import About from './About.svelte';
-import EstimateFab from './EstimateFab.svelte';
+import ActionBar from './ActionBar.svelte';
 import Hero from './Hero.svelte';
 import ProjectGallery from './ProjectGallery.svelte';
 import Services from './Services.svelte';
@@ -125,19 +125,28 @@ describe('SiteFooter', () => {
 	});
 });
 
-describe('EstimateFab', () => {
-	it('links to the estimate form', () => {
-		render(EstimateFab, { hidden: false });
+describe('ActionBar', () => {
+	it('offers a call link and a link to the estimate form', () => {
+		render(ActionBar, { visible: true });
 
-		expect(screen.getByRole('link', { name: 'Free estimate' })).toHaveAttribute(
+		const bar = screen.getByRole('navigation', { name: 'Quick actions' });
+		expect(within(bar).getByRole('link', { name: /^Call/ })).toHaveAttribute(
+			'href',
+			'tel:+13035550142'
+		);
+		expect(within(bar).getByRole('link', { name: 'Free estimate' })).toHaveAttribute(
 			'href',
 			'#estimate'
 		);
+		expect(bar.inert).toBe(false);
 	});
 
-	it('is removed from the accessibility tree while hidden', () => {
-		render(EstimateFab, { hidden: true });
+	it('is inert while hidden, so its links leave the tab order and the accessibility tree', () => {
+		render(ActionBar, { visible: false });
 
-		expect(screen.queryByRole('link', { name: 'Free estimate' })).not.toBeInTheDocument();
+		// jsdom has no `inert` attribute reflection; the e2e test checks the attribute in real browsers.
+		expect(screen.getByRole('navigation', { name: 'Quick actions', hidden: true }).inert).toBe(
+			true
+		);
 	});
 });

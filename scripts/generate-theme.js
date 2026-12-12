@@ -20,6 +20,9 @@ const CONTRAST_LEVEL = 0;
 // The call-to-action color: one accent tone that clears 3:1 against the light page, the dark page and
 // the primary-container hero band, with near-black text on it (white text fails on amber).
 const CTA_TONE = 60;
+// FIDELITY derives a nearly gray secondary palette, which turns every tonal button gray. Give secondary
+// the brand hue with real chroma, so only disabled buttons are gray.
+const SECONDARY_CHROMA = 36;
 const ON_CTA_TONE = 10;
 
 /** @param {string} hex */
@@ -39,6 +42,7 @@ const createScheme = (isDark) =>
 		contrastLevel: CONTRAST_LEVEL,
 		isDark,
 		specVersion: '2025',
+		secondaryPalette: TonalPalette.fromHueAndChroma(sourceColor.hue, SECONDARY_CHROMA),
 		tertiaryPalette: accentPalette
 	});
 

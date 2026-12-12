@@ -32,7 +32,13 @@
 
 <style lang="scss">
 	.site-footer {
-		padding-block: $section-gap;
+		/* On phones the footer runs on under the action bar (ActionBar.svelte), so the bar never covers it. */
+		padding-block: $section-gap calc($section-gap + $tap-target-bar + $safe-area-bottom);
+
+		@include respond-to(md) {
+			padding-block-end: $section-gap;
+		}
+
 		background-color: var(--m3c-inverse-surface);
 		color: var(--m3c-inverse-on-surface);
 	}

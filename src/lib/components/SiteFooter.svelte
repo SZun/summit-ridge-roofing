@@ -95,6 +95,7 @@
 	}
 
 	.site-footer__link {
+		overflow-wrap: anywhere;
 		display: inline-flex;
 		align-items: center;
 		min-height: 24px;

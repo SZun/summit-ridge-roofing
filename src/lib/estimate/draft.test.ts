@@ -47,6 +47,17 @@ describe('estimate draft', () => {
 		expect(loadDraft(storage)).toEqual({ ...emptyEstimateRequest(), name: 'Jordan' });
 	});
 
+	it('never keeps the honeypot, so a value autofilled once cannot block a later request', () => {
+		const storage = memoryStorage();
+
+		saveDraft(storage, { ...emptyEstimateRequest(), name: 'Jordan', website: 'autofilled' });
+
+		expect(loadDraft(storage)).toEqual({ ...emptyEstimateRequest(), name: 'Jordan' });
+		expect(
+			loadDraft(memoryStorage({ 'estimate-draft': JSON.stringify({ website: 'old' }) })).website
+		).toBe('');
+	});
+
 	it('forgets the draft once it is cleared', () => {
 		const storage = memoryStorage();
 		saveDraft(storage, { ...emptyEstimateRequest(), name: 'Jordan' });

@@ -10,7 +10,7 @@ export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 /** Keeps an unfinished estimate request, so closing the sheet by accident loses nothing. */
 export function saveDraft(storage: DraftStorage, request: EstimateRequest): void {
 	try {
-		storage.setItem(DRAFT_KEY, JSON.stringify(request));
+		storage.setItem(DRAFT_KEY, JSON.stringify({ ...request, website: '' }));
 	} catch {
 		// Nothing to do: the visitor simply has no saved draft.
 	}
@@ -32,6 +32,8 @@ export function loadDraft(storage: DraftStorage): EstimateRequest {
 		const value = saved[field];
 		if (typeof value === 'string') request[field] = value;
 	}
+	// The honeypot is never restored: a value autofilled once would silently block every later request.
+	request.website = '';
 	return request;
 }
 

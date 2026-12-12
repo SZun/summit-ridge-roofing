@@ -6,7 +6,8 @@
 	import iconError from '@ktibow/iconset-material-symbols/error-outline-rounded';
 	import { Button, Icon, TextFieldOutlined, TextFieldOutlinedMultiline } from 'm3-svelte';
 	import { tick } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { processSection } from '#lib/content.ts';
 	import { clearDraft, loadDraft, saveDraft, sessionDraftStorage } from '#lib/estimate/draft.ts';
@@ -100,9 +101,13 @@
 		request = service ? withService(draft, service) : draft;
 		status = 'editing';
 		dialog?.showModal();
-		// A history entry, so the phone's Back button closes the sheet instead of leaving the page.
-		void pushState('', { estimateSheet: true });
+		void addHistoryEntry();
 		void goTo('service');
+	}
+
+	/** A history entry of its own, so the phone's Back button closes the sheet instead of leaving the page. */
+	function addHistoryEntry() {
+		return goto(resolve('/'), { state: { estimateSheet: true }, shallow: true });
 	}
 
 	async function goTo(target: Step) {
@@ -162,7 +167,15 @@
 	}
 
 	function closeOnBackButton() {
-		if (dialog?.open) dialog.close();
+		if (!dialog?.open) return;
+		// The Back button cannot be refused, so while a request is in flight the entry is put back.
+		if (isSending) void addHistoryEntry();
+		else dialog.close();
+	}
+
+	/** Escape must not close the sheet mid-send, or the visitor never learns whether it worked. */
+	function keepOpenWhileSending(event: Event) {
+		if (isSending) event.preventDefault();
 	}
 </script>
 
@@ -203,10 +216,22 @@
 	</fieldset>
 {/snippet}
 
-<dialog bind:this={dialog} class="sheet" aria-labelledby="sheet-title" onclose={handleClose}>
+<dialog
+	bind:this={dialog}
+	class="sheet"
+	aria-labelledby="sheet-title"
+	onclose={handleClose}
+	oncancel={keepOpenWhileSending}
+>
 	<header class="sheet__bar">
 		{#if canGoBack}
-			<button class="sheet__nav m3-layer" type="button" aria-label="Back" onclick={goBack}>
+			<button
+				class="sheet__nav m3-layer"
+				type="button"
+				aria-label="Back"
+				disabled={isSending}
+				onclick={goBack}
+			>
 				<Icon icon={iconBack} size={24} />
 			</button>
 		{:else}
@@ -263,7 +288,11 @@
 					request.service,
 					(value) => (request = withService(request, value))
 				)}
-				{@render fieldError('service')}
+				{#if visibleErrors.service}
+					<p class="sheet__error" role="alert">
+						<Icon icon={iconError} size={16} />{visibleErrors.service}
+					</p>
+				{/if}
 			{:else if step === 'insurance'}
 				{@render choices(
 					'Is this an insurance claim?',
@@ -360,7 +389,7 @@
 						<div class="sheet__review-row">
 							<dt class="sheet__review-label">{row.label}</dt>
 							<dd class="sheet__review-value">
-								{#each row.values as value (value)}
+								{#each row.values as value, index (index)}
 									<span>{value}</span>
 								{/each}
 							</dd>
@@ -376,7 +405,7 @@
 					{/each}
 				</dl>
 				{#each Object.values(visibleErrors) as message (message)}
-					<p class="sheet__error"><Icon icon={iconError} size={16} />{message}</p>
+					<p class="sheet__error" role="alert"><Icon icon={iconError} size={16} />{message}</p>
 				{/each}
 				{#if status === 'failed'}
 					<p class="sheet__failure" role="alert">
@@ -466,6 +495,11 @@
 		background: none;
 		color: inherit;
 		cursor: pointer;
+
+		&:disabled {
+			opacity: 0.38;
+			cursor: default;
+		}
 	}
 
 	.sheet__title {
@@ -577,6 +611,7 @@
 
 	.sheet__fields {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: $space-4;
 	}
 

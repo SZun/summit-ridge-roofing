@@ -62,6 +62,9 @@
 <style lang="scss">
 	.estimate {
 		display: grid;
+
+		/* minmax(0, …) lets the column shrink below its longest word (the email address). */
+		grid-template-columns: minmax(0, 1fr);
 		gap: $space-8;
 
 		// The form comes first in reading order (it's why visitors came); wide layouts show contact on the left.
@@ -146,6 +149,7 @@
 	}
 
 	.estimate__detail-link {
+		overflow-wrap: anywhere;
 		color: inherit;
 		text-underline-offset: 3px;
 	}

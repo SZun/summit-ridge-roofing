@@ -27,8 +27,10 @@
 		bottom: 0;
 		left: 0;
 		z-index: 5;
-		display: grid;
-		grid-template-columns: 1fr 1.4fr;
+
+		/* Both buttons start at the width of their label and share what is left, so neither is cut off when
+		   the visitor's text size is large. */
+		display: flex;
 		gap: $space-2;
 		padding: $space-2 $margin-compact calc($space-2 + $safe-area-bottom);
 		background-color: var(--m3c-surface-container);
@@ -41,9 +43,13 @@
 
 	.action-bar__action {
 		display: grid;
+		flex: 1 0 auto;
 	}
 
 	.action-bar__action--estimate {
+		flex: 1.4 1 auto;
+		min-width: 0;
+
 		@include cta-colors;
 	}
 </style>

@@ -4,7 +4,7 @@ import Page from './+page.svelte';
 
 // SvelteKit's generated env module reads a dev-server global that doesn't exist under Vitest.
 vi.mock('$app/env/public', () => ({ PUBLIC_CONTACT_ENDPOINT: '' }));
-vi.mock('$app/navigation', () => ({ pushState: vi.fn() }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$app/state', () => ({ page: { state: {} } }));
 
 describe('home page', () => {

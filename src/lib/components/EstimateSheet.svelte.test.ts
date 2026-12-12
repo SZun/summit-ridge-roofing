@@ -5,7 +5,7 @@ import { loadDraft } from '#lib/estimate/draft.ts';
 import type { EstimateSheetHandle } from '#lib/estimate/steps.ts';
 import EstimateSheet from './EstimateSheet.svelte';
 
-vi.mock('$app/navigation', () => ({ pushState: vi.fn() }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$app/state', () => ({ page: { state: {} } }));
 
 // jsdom has no modal dialogs; opening and closing the element is enough for these tests.
@@ -164,5 +164,52 @@ describe('EstimateSheet', () => {
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't send your request/);
 		expect(screen.getByText('Jordan Rivera')).toBeInTheDocument();
+	});
+
+	it('still shows the review when two contact answers are the same text', async () => {
+		const { user } = await openSheet('repair');
+		await user.click(next());
+		await user.click(next());
+		await fillContact(user);
+		await user.type(screen.getByRole('textbox', { name: /^Anything we should know/ }), '80401');
+
+		await user.click(next());
+
+		expect(await stepHeading('Check your details')).toBeInTheDocument();
+		expect(screen.getAllByText('80401')).toHaveLength(2);
+	});
+
+	it('announces a missing service to screen readers', async () => {
+		const { user } = await openSheet();
+
+		await user.click(next());
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Choose the service you need');
+	});
+
+	it('stays open until sending finishes, so the visitor always sees the outcome', async () => {
+		const user = userEvent.setup();
+		let respond: (response: Response) => void = () => {};
+		const fetch = vi.fn<typeof globalThis.fetch>(
+			() => new Promise<Response>((resolve) => (respond = resolve))
+		);
+		const { component } = render(EstimateSheet, { endpoint: 'https://forms.example.com', fetch });
+		(component as EstimateSheetHandle).show('repair');
+		await user.click(await screen.findByRole('button', { name: 'Next' }));
+		await user.click(next());
+		await fillContact(user);
+		await user.click(next());
+		await user.click(screen.getByRole('button', { name: 'Send request' }));
+
+		expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+		const cancel = new Event('cancel', { cancelable: true });
+		screen.getByRole('dialog').dispatchEvent(cancel);
+		window.dispatchEvent(new PopStateEvent('popstate'));
+
+		expect(cancel.defaultPrevented).toBe(true);
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+		respond(new Response(null, { status: 200 }));
+		expect(await stepHeading('Request sent')).toBeInTheDocument();
 	});
 });

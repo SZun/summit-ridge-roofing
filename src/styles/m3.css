@@ -35,3 +35,10 @@
 html :active.m3-layer::after {
 	opacity: 0.24;
 }
+
+/* m3-svelte text fields have a fixed 15rem minimum width, which is wider than a narrow phone once the
+   visitor's text size is large. Let them shrink to their container. (The class is doubled to outrank
+   the component's own scoped rule.) */
+.m3-container.m3-container:has(> input, > textarea) {
+	min-width: min(15rem, 100%);
+}

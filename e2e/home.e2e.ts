@@ -332,13 +332,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	});
 }
 
-test('never scrolls sideways on a phone', async ({ page, isMobile }) => {
-	test.skip(!isMobile, 'Horizontal overflow matters on compact screens');
-	await page.goto('/');
+// The narrowest phones in use, a common size, and a phone whose owner has set large text.
+const PHONE_CASES = [
+	{ name: 'a 320px phone', width: 320, textScale: 1 },
+	{ name: 'a 390px phone', width: 390, textScale: 1 },
+	{ name: 'a 390px phone with large text', width: 390, textScale: 1.5 }
+];
 
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
+for (const { name, width, textScale } of PHONE_CASES) {
+	test(`never scrolls sideways on ${name}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/');
+		await page.evaluate((scale) => {
+			document.documentElement.style.fontSize = `${scale * 100}%`;
+		}, textScale);
 
-	expect(overflow).toBe(0);
-});
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(overflow, 'content wider than the screen').toBe(0);
+
+		// Belt and braces: an actual attempt to scroll sideways must go nowhere.
+		const scrolledTo = await page.evaluate(() => {
+			window.scrollTo({ left: 200, behavior: 'instant' });
+			return window.scrollX;
+		});
+		expect(scrolledTo, 'page moved sideways').toBe(0);
+	});
+}

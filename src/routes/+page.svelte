@@ -36,7 +36,8 @@
 	}
 </script>
 
-<svelte:document onclick={openSheetOnPhones} />
+<!-- Capture phase: the click is claimed before SvelteKit's router starts a hash navigation for it. -->
+<svelte:document onclickcapture={openSheetOnPhones} />
 
 <svelte:head>
 	<title>{site.name}: roofing, repairs and hail damage on the Front Range</title>

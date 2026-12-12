@@ -1,51 +1,35 @@
 <script lang="ts">
-	import { Button } from 'm3-svelte';
+	import { PUBLIC_CONTACT_ENDPOINT } from '$app/env/public';
+	import About from '#lib/components/About.svelte';
+	import EstimateFab from '#lib/components/EstimateFab.svelte';
+	import EstimateSection from '#lib/components/EstimateSection.svelte';
+	import Hero from '#lib/components/Hero.svelte';
+	import ProjectGallery from '#lib/components/ProjectGallery.svelte';
+	import Services from '#lib/components/Services.svelte';
+	import { sectionIds } from '#lib/content.ts';
+	import { site } from '#lib/site.ts';
+
+	let isEstimateInView = $state(false);
+
+	$effect(() => {
+		const estimate = document.getElementById(sectionIds.estimate);
+		if (!estimate || !('IntersectionObserver' in window)) return;
+
+		const observer = new IntersectionObserver(([entry]) => {
+			isEstimateInView = entry.isIntersecting;
+		});
+		observer.observe(estimate);
+		return () => observer.disconnect();
+	});
 </script>
 
 <svelte:head>
-	<title>Summit Ridge Roofing</title>
+	<title>{site.name}: roofing, repairs and hail damage on the Front Range</title>
 </svelte:head>
 
-<main class="home">
-	<h1 class="home__title">Summit Ridge Roofing</h1>
-	<div class="home__actions">
-		<Button variant="filled" href="#contact">Get a free quote</Button>
-	</div>
-
-	<section id="contact" class="home__section" aria-labelledby="contact-heading">
-		<h2 id="contact-heading" class="home__section-title">Contact us</h2>
-	</section>
-</main>
-
-<style lang="scss">
-	.home {
-		max-width: $container-max-width;
-		margin-inline: auto;
-		padding: $space-lg $space-md;
-
-		@include respond-to(md) {
-			padding-block: $space-xl;
-		}
-	}
-
-	.home__title {
-		@apply --m3-display-small;
-
-		margin-block: 0 $space-md;
-	}
-
-	.home__actions {
-		display: flex;
-		gap: $space-sm;
-	}
-
-	.home__section {
-		padding-block: $space-xl;
-	}
-
-	.home__section-title {
-		@apply --m3-headline-medium;
-
-		margin: 0;
-	}
-</style>
+<Hero />
+<Services />
+<About />
+<ProjectGallery />
+<EstimateSection endpoint={PUBLIC_CONTACT_ENDPOINT} />
+<EstimateFab hidden={isEstimateInView} />

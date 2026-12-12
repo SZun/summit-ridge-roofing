@@ -1,0 +1,145 @@
+<script lang="ts">
+	import { Button, Card } from 'm3-svelte';
+	import stormPhoto from '#lib/assets/photos/storm-damage.jpg?enhanced';
+	import { sectionIds, services, stormCallout } from '#lib/content.ts';
+	import IconBadge from './IconBadge.svelte';
+	import Section from './Section.svelte';
+</script>
+
+<Section
+	id={sectionIds.services}
+	title="What we do"
+	lead="Residential roofing from the first inspection to the final nail, done by our own crew."
+>
+	<ul class="services__grid">
+		{#each services as service (service.title)}
+			<li class="services__item">
+				<Card variant="filled">
+					<div class="services__card">
+						<IconBadge icon={service.icon} />
+						<h3 class="services__title">{service.title}</h3>
+						<p class="services__text">{service.description}</p>
+					</div>
+				</Card>
+			</li>
+		{/each}
+	</ul>
+
+	<aside class="storm-callout" aria-labelledby="storm-callout-title">
+		<enhanced:img
+			class="storm-callout__photo"
+			src={stormPhoto}
+			alt="Dark asphalt shingles with several missing after a storm"
+			sizes="(min-width: 840px) 400px, 100vw"
+			loading="lazy"
+		/>
+		<div class="storm-callout__body">
+			<h3 id="storm-callout-title" class="storm-callout__title">{stormCallout.title}</h3>
+			<p class="storm-callout__text">{stormCallout.description}</p>
+			<Button variant="filled" size="m" href="#{sectionIds.estimate}">
+				Book a free inspection
+			</Button>
+		</div>
+	</aside>
+</Section>
+
+<style lang="scss">
+	.services__grid {
+		--m3-card-shape: var(--m3-shape-large-increased);
+
+		display: grid;
+		gap: $space-md;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		@include respond-to(sm) {
+			grid-template-columns: repeat(2, 1fr);
+			gap: $gutter;
+		}
+
+		@include respond-to(lg) {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	.services__item {
+		display: grid;
+	}
+
+	.services__card {
+		display: flex;
+		flex-direction: column;
+		gap: $space-md;
+		height: 100%;
+		padding: $space-sm;
+	}
+
+	.services__title {
+		@apply --m3-title-large;
+
+		margin: $space-sm 0 0;
+		font-weight: $font-weight-strong;
+		color: var(--m3c-on-surface);
+	}
+
+	.services__text {
+		@apply --m3-body-medium;
+
+		margin: 0;
+		color: var(--m3c-on-surface-variant);
+	}
+
+	.storm-callout {
+		/* Pair the filled button with this container: tertiary on tertiary-container. */
+		--m3c-primary: var(--m3c-tertiary);
+		--m3c-on-primary: var(--m3c-on-tertiary);
+
+		display: grid;
+		margin-block-start: 3rem;
+		overflow: hidden;
+		border-radius: $shape-extra-large-increased;
+		background-color: var(--m3c-tertiary-container);
+		color: var(--m3c-on-tertiary-container);
+
+		@include respond-to(md) {
+			grid-template-columns: 2fr 3fr;
+		}
+	}
+
+	.storm-callout__photo {
+		width: 100%;
+		height: 100%;
+		max-height: 240px;
+		object-fit: cover;
+
+		@include respond-to(md) {
+			max-height: none;
+		}
+	}
+
+	.storm-callout__body {
+		display: flex;
+		flex-direction: column;
+		gap: $space-md;
+		align-items: flex-start;
+		padding: $space-lg;
+
+		@include respond-to(md) {
+			justify-content: center;
+			padding: 3rem;
+		}
+	}
+
+	.storm-callout__title {
+		@include display-type($type-heading);
+
+		margin: 0;
+	}
+
+	.storm-callout__text {
+		@include readable-text;
+
+		margin: 0 0 $space-sm;
+	}
+</style>

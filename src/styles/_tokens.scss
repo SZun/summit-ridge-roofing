@@ -1,4 +1,4 @@
-// Design tokens for layout. Colors, shape, elevation and type come from Material 3 (--m3c-*, --m3-*).
+// Design tokens for layout and type. Colors, shape and elevation come from Material 3 (--m3c-*, --m3-*).
 
 $space-xs: 0.25rem;
 $space-sm: 0.5rem;
@@ -8,9 +8,41 @@ $space-xl: 4rem;
 
 $container-max-width: 72rem;
 $tap-target-min: 44px;
+$measure: 65ch;
 
 $breakpoints: (
 	sm: 600px,
 	md: 840px,
 	lg: 1200px
 );
+
+// Type scale: major third (1.25).
+$type-small: 0.8rem;
+$type-body: 1.0625rem;
+$type-lead: 1.25rem;
+$type-title: 1.563rem;
+$type-heading: 1.953rem;
+$type-heading-large: 2.441rem;
+$type-display: clamp(2.5rem, 6vw, 3.815rem);
+
+$line-height-body: 1.6;
+$line-height-display: 1.05;
+
+// Archivo's width axis: expanded for display type (signage feel), normal for reading.
+$font-stretch-display: 125%;
+$font-stretch-body: 100%;
+$font-weight-display: 780;
+$font-weight-strong: 650;
+
+// Material 3 window size classes: margins and section rhythm.
+$margin-compact: 16px;
+$margin-wide: 24px;
+$gutter: 24px;
+$content-max-width: 1200px;
+$section-padding-compact: 64px;
+$section-padding-expanded: 112px;
+$app-bar-height: 64px;
+
+// Material 3 Expressive shape additions (m3-svelte ships the baseline scale as --m3-shape-*).
+$shape-extra-large-increased: 32px;
+$shape-extra-extra-large: 48px;

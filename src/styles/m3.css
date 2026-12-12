@@ -4,7 +4,7 @@
  */
 @import 'm3-svelte/etc/styles.css';
 @import 'm3-svelte/etc/recommended-styles.css';
-@import '@fontsource-variable/google-sans-flex/opsz.css';
+@import '@fontsource-variable/archivo/wdth.css';
 @import './m3-theme.css';
 
 /* stylelint-disable-next-line scss/at-function-pattern -- name is required by m3-svelte */
@@ -13,6 +13,8 @@
 }
 
 :root {
+	--m3-font: 'Archivo Variable', system-ui, sans-serif;
+
 	@apply --m3-body-large;
 
 	background-color: var(--m3c-surface);

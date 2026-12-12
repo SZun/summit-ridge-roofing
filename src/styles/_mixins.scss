@@ -23,7 +23,37 @@
 	border: 0;
 }
 
+/// Expanded-width display lettering for headlines, the wordmark and the featured phone number.
+@mixin display-type($size: tokens.$type-display) {
+	font-family: var(--m3-font);
+	font-size: $size;
+	font-stretch: tokens.$font-stretch-display;
+	font-weight: tokens.$font-weight-display;
+	line-height: tokens.$line-height-display;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
 @mixin focus-ring {
 	outline: 2px solid var(--m3c-primary);
 	outline-offset: 2px;
+}
+
+/// Centered content column with Material 3 window-size-class margins.
+@mixin content-column {
+	width: 100%;
+	max-width: calc(tokens.$content-max-width + 2 * tokens.$margin-wide);
+	margin-inline: auto;
+	padding-inline: tokens.$margin-compact;
+
+	@include respond-to(sm) {
+		padding-inline: tokens.$margin-wide;
+	}
+}
+
+/// Body copy that never runs past a comfortable measure.
+@mixin readable-text($size: tokens.$type-body) {
+	max-width: tokens.$measure;
+	font-size: $size;
+	line-height: tokens.$line-height-body;
 }

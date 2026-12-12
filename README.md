@@ -31,8 +31,10 @@ pnpm dev
 
 ## Customizing a fork
 
-- **Brand colors:** `pnpm theme 1f4e79` (use your brand hex). This rewrites `src/styles/m3-theme.css`.
-- **Layout tokens:** `src/styles/_tokens.scss`
+- **Business details:** `src/lib/site.ts` (name, phone, email, hours, service area, address, license)
+- **Brand colors:** `pnpm theme 3f7f6e` (use your brand hex). This rewrites `src/styles/m3-theme.css`, and the axe e2e tests confirm the result meets WCAG AA contrast.
+- **Typeface:** Archivo variable (`@fontsource-variable/archivo`), set through `--m3-font` in `src/styles/m3.css`. Display type uses its expanded width through the `display-type` mixin.
+- **Layout and type tokens:** `src/styles/_tokens.scss`
 
 ## Deploying
 

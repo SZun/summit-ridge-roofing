@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import Page from './+page.svelte';
+
+// SvelteKit's generated env module reads a dev-server global that doesn't exist under Vitest.
+vi.mock('$app/env/public', () => ({ PUBLIC_CONTACT_ENDPOINT: '' }));
 
 describe('home page', () => {
 	it('renders a single top-level heading', () => {
@@ -9,9 +12,22 @@ describe('home page', () => {
 		expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
 	});
 
-	it('renders a Material call-to-action button', () => {
+	it('includes every section in reading order', () => {
 		render(Page);
 
-		expect(screen.getByRole('link', { name: 'Get a free quote' })).toBeInTheDocument();
+		expect(
+			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
+		).toEqual([
+			'What we do',
+			'A local crew since 2009',
+			'Recent projects',
+			'Request a free estimate'
+		]);
+	});
+
+	it('includes the estimate request form', () => {
+		render(Page);
+
+		expect(screen.getByRole('form', { name: 'Estimate request' })).toBeInTheDocument();
 	});
 });

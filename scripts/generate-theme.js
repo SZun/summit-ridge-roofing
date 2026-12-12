@@ -1,13 +1,15 @@
 // Generates src/styles/m3-theme.css (light + dark Material 3 color roles) from one brand color.
-// Usage: pnpm theme [hex]   e.g. pnpm theme 1f4e79
+// Usage: pnpm theme [hex]   e.g. pnpm theme 3f7f6e
 import { writeFileSync } from 'node:fs';
 import { DynamicScheme, Hct, Variant } from '@ktibow/material-color-utilities-nightly';
 import { colors, genCSS } from 'm3-svelte/etc/colors';
 
-const DEFAULT_BRAND_COLOR = '1f4e79';
+const DEFAULT_BRAND_COLOR = '3f7f6e';
 const OUTPUT_PATH = 'src/styles/m3-theme.css';
-// Material's default (0) lets some dark-mode roles fall below WCAG AA 4.5:1; 0.5 is "medium contrast".
-const CONTRAST_LEVEL = 0.5;
+// FIDELITY keeps the primary role close to the brand color itself (TONAL_SPOT drifts toward pastel/dark).
+// The e2e axe scans verify WCAG AA contrast; if a new brand color fails, try CONTRAST_LEVEL 0.25–0.5.
+const VARIANT = Variant.FIDELITY;
+const CONTRAST_LEVEL = 0;
 
 const brandHex = (process.argv[2] ?? DEFAULT_BRAND_COLOR).replace('#', '');
 const sourceColor = Hct.fromInt(Number.parseInt(`ff${brandHex}`, 16));
@@ -16,7 +18,7 @@ const sourceColor = Hct.fromInt(Number.parseInt(`ff${brandHex}`, 16));
 const createScheme = (isDark) =>
 	new DynamicScheme({
 		sourceColorHct: sourceColor,
-		variant: Variant.TONAL_SPOT,
+		variant: VARIANT,
 		contrastLevel: CONTRAST_LEVEL,
 		isDark,
 		specVersion: '2025'

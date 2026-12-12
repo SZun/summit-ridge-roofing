@@ -1,14 +1,19 @@
 <script lang="ts">
 	import iconChevron from '@ktibow/iconset-material-symbols/chevron-right-rounded';
 	import { Button, Icon } from 'm3-svelte';
+	import { resolve } from '$app/paths';
 	import stormPhoto from '#lib/assets/photos/storm-damage.jpg?enhanced';
 	import { sectionIds, services, stormCallout } from '#lib/content.ts';
+	import { estimateHref } from '#lib/navigation.ts';
 	import IconBadge from './IconBadge.svelte';
 	import Section from './Section.svelte';
+
+	let { headingLevel = 2 }: { headingLevel?: 1 | 2 } = $props();
 </script>
 
 <Section
 	id={sectionIds.services}
+	{headingLevel}
 	title="What we do"
 	lead="Residential roofing from the first inspection to the final nail, done by our own crew."
 >
@@ -17,7 +22,7 @@
 			<li class="services__item">
 				<a
 					class="services__link m3-layer"
-					href="#{sectionIds.estimate}"
+					href="{resolve('/')}#{sectionIds.estimate}"
 					data-service={service.estimateService}
 				>
 					<span class="services__icon"><IconBadge icon={service.icon} size={56} /></span>
@@ -40,9 +45,7 @@
 		<div class="storm-callout__body">
 			<h3 id="storm-callout-title" class="storm-callout__title">{stormCallout.title}</h3>
 			<p class="storm-callout__text">{stormCallout.description}</p>
-			<Button variant="filled" size="m" href="#{sectionIds.estimate}">
-				Book a free inspection
-			</Button>
+			<Button variant="filled" size="m" href={estimateHref()}>Book a free inspection</Button>
 		</div>
 	</aside>
 </Section>

@@ -8,8 +8,17 @@
 		title,
 		lead,
 		tone = 'surface',
+		headingLevel = 2,
 		children
-	}: { id: string; title: string; lead?: string; tone?: Tone; children: Snippet } = $props();
+	}: {
+		id: string;
+		title: string;
+		lead?: string;
+		tone?: Tone;
+		/** 1 when the section heads a page of its own. */
+		headingLevel?: 1 | 2;
+		children: Snippet;
+	} = $props();
 
 	const headingId = $derived(`${id}-heading`);
 </script>
@@ -17,7 +26,9 @@
 <section {id} class="section section--{tone}" aria-labelledby={headingId}>
 	<div class="section__inner">
 		<header class="section__header">
-			<h2 id={headingId} class="section__title">{title}</h2>
+			<svelte:element this={`h${headingLevel}`} id={headingId} class="section__title">
+				{title}
+			</svelte:element>
 			{#if lead}
 				<p class="section__lead">{lead}</p>
 			{/if}

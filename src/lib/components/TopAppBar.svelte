@@ -2,8 +2,13 @@
 	import iconCall from '@ktibow/iconset-material-symbols/call-outline-rounded';
 	import iconRoofing from '@ktibow/iconset-material-symbols/roofing-rounded';
 	import { Button, Icon } from 'm3-svelte';
-	import { navLinks, sectionIds } from '#lib/content.ts';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { estimateHref, sitePages } from '#lib/navigation.ts';
 	import { site } from '#lib/site.ts';
+
+	// The wordmark already leads home.
+	const topLinks = sitePages.filter((link) => link.path !== '/');
 
 	let isScrolled = $state(false);
 </script>
@@ -14,14 +19,20 @@
 
 <header class="top-app-bar" class:top-app-bar--scrolled={isScrolled}>
 	<div class="top-app-bar__row">
-		<a class="top-app-bar__brand" href="#top" aria-label="{site.name} home">
+		<a class="top-app-bar__brand" href={resolve('/')} aria-label="{site.name} home">
 			<span class="top-app-bar__logo"><Icon icon={iconRoofing} size={22} /></span>
 			<span class="top-app-bar__name">{site.name}</span>
 		</a>
 
-		<nav class="top-app-bar__nav" aria-label="Sections">
-			{#each navLinks as link (link.sectionId)}
-				<a class="top-app-bar__link m3-layer" href="#{link.sectionId}">{link.label}</a>
+		<nav class="top-app-bar__nav" aria-label="Site pages">
+			{#each topLinks as link (link.path)}
+				<a
+					class="top-app-bar__link m3-layer"
+					href={resolve(link.path)}
+					aria-current={page.route.id === link.path ? 'page' : undefined}
+				>
+					{link.label}
+				</a>
 			{/each}
 		</nav>
 
@@ -31,7 +42,7 @@
 				<span class="top-app-bar__call-label">Call {site.phone.display}</span>
 			</a>
 			<span class="top-app-bar__estimate">
-				<Button variant="filled" size="m" href="#{sectionIds.estimate}">Get estimate</Button>
+				<Button variant="filled" size="m" href={estimateHref()}>Get estimate</Button>
 			</span>
 		</div>
 	</div>
@@ -148,6 +159,11 @@
 		border-radius: var(--m3-shape-full);
 		color: var(--m3c-on-surface-variant);
 		text-decoration: none;
+
+		&[aria-current='page'] {
+			background-color: var(--m3c-secondary-container);
+			color: var(--m3c-on-secondary-container);
+		}
 	}
 
 	.top-app-bar__actions {

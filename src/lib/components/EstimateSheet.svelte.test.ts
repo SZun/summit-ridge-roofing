@@ -6,7 +6,7 @@ import type { EstimateSheetHandle } from '#lib/estimate/steps.ts';
 import EstimateSheet from './EstimateSheet.svelte';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
-vi.mock('$app/state', () => ({ page: { state: {} } }));
+vi.mock('$app/state', () => ({ page: { state: {}, url: new URL('http://localhost/') } }));
 
 // jsdom has no modal dialogs; opening and closing the element is enough for these tests.
 beforeAll(() => {

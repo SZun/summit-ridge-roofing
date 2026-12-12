@@ -33,6 +33,7 @@ pnpm dev
 ## Customizing a fork
 
 - **Business details:** `src/lib/site.ts` (name, phone, email, hours, service area, address, license)
+- **Pages:** `src/routes/` holds the four pages; `src/lib/navigation.ts` lists them for the phone's bottom tabs and the desktop's top links.
 - **Page copy:** `src/lib/content.ts` (services, reviews, steps, towns, questions). The reviews are examples: replace them with real ones before going live.
 - **Brand colors:** `pnpm theme 1f3a5f e8892b` (your brand hex, then an accent hex). This rewrites `src/styles/m3-theme.css`. The brand color drives the Material roles, and the accent becomes the call-to-action color (`--app-cta`) used only on estimate buttons. The axe e2e tests confirm the result meets WCAG AA contrast.
 - **Favicon:** edit the colors in `src/lib/assets/favicon.svg` to match, then run `pnpm icons`.

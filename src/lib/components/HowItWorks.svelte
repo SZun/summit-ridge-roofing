@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { processSection, sectionIds } from '#lib/content.ts';
 	import Section from './Section.svelte';
+
+	let { tone = 'surface' }: { tone?: 'surface' | 'low' } = $props();
 </script>
 
-<Section id={sectionIds.process} title={processSection.title} lead={processSection.lead}>
+<Section id={sectionIds.process} title={processSection.title} lead={processSection.lead} {tone}>
 	<ol class="steps">
 		{#each processSection.steps as step, index (step.title)}
 			<li class="steps__item">

@@ -4,12 +4,16 @@
 	import iconSchedule from '@ktibow/iconset-material-symbols/schedule-outline-rounded';
 	import { Button, Icon } from 'm3-svelte';
 	import { estimateSection, sectionIds } from '#lib/content.ts';
+	import { estimateSheet } from '#lib/estimate/sheet.svelte.ts';
+	import { estimateHref } from '#lib/navigation.ts';
 	import { site } from '#lib/site.ts';
 	import EstimateForm from './EstimateForm.svelte';
 	import Section from './Section.svelte';
 
-	/** `hasSheet`: phones answer in the step-by-step sheet, so the inline form gives way to a button. */
-	let { endpoint, hasSheet = false }: { endpoint: string; hasSheet?: boolean } = $props();
+	let { endpoint }: { endpoint: string } = $props();
+
+	// Phones answer in the step-by-step sheet, so there the inline form gives way to a button.
+	const hasSheet = $derived(estimateSheet.isAvailable);
 
 	const details = [
 		{ icon: iconSchedule, label: 'Hours', value: site.hours },
@@ -30,9 +34,7 @@
 		{#if hasSheet}
 			<div class="estimate__start">
 				<p class="estimate__start-text">Four quick questions. It takes about a minute.</p>
-				<Button variant="filled" size="m" href="#{sectionIds.estimate}">
-					Start your free estimate
-				</Button>
+				<Button variant="filled" size="m" href={estimateHref()}>Start your free estimate</Button>
 			</div>
 		{/if}
 

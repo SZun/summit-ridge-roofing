@@ -8,11 +8,6 @@ import iconRoofing from '@ktibow/iconset-material-symbols/roofing-rounded';
 import iconSearchCheck from '@ktibow/iconset-material-symbols/search-check-rounded';
 import iconThunderstorm from '@ktibow/iconset-material-symbols/thunderstorm-outline-rounded';
 
-export interface NavLink {
-	sectionId: string;
-	label: string;
-}
-
 export interface Service {
 	/** The option to preselect when a visitor asks for an estimate from this service. */
 	estimateService: ServiceValue;
@@ -56,12 +51,6 @@ export const sectionIds = {
 	faq: 'questions',
 	estimate: 'estimate'
 } as const;
-
-export const navLinks: NavLink[] = [
-	{ sectionId: sectionIds.services, label: 'Services' },
-	{ sectionId: sectionIds.about, label: 'About' },
-	{ sectionId: sectionIds.projects, label: 'Projects' }
-];
 
 export const hero = {
 	title: 'Roofs built for Front Range hail',

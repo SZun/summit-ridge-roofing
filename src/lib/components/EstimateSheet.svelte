@@ -7,7 +7,6 @@
 	import { Button, Icon, TextFieldOutlined, TextFieldOutlinedMultiline } from 'm3-svelte';
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { processSection } from '#lib/content.ts';
 	import { clearDraft, loadDraft, saveDraft, sessionDraftStorage } from '#lib/estimate/draft.ts';
@@ -107,7 +106,9 @@
 
 	/** A history entry of its own, so the phone's Back button closes the sheet instead of leaving the page. */
 	function addHistoryEntry() {
-		return goto(resolve('/'), { state: { estimateSheet: true }, shallow: true });
+		// The entry keeps the address of whichever page the sheet was opened on.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- page.url is already resolved
+		return goto(page.url.href, { state: { estimateSheet: true }, shallow: true });
 	}
 
 	async function goTo(target: Step) {

@@ -90,6 +90,16 @@ $type-roles: (
 		size: 0.875rem,
 		line-height: 1.429,
 		weight: 500
+	),
+	label-medium: (
+		size: 0.75rem,
+		line-height: 1.333,
+		weight: 500
+	),
+	label-medium-emphasized: (
+		size: 0.75rem,
+		line-height: 1.333,
+		weight: 700
 	)
 );
 
@@ -115,8 +125,9 @@ $card-padding: $space-6;
 $icon-size-small: 20px;
 $app-bar-height: 64px;
 
-// Height of the phone action bar: a 56px button plus $space-2 above and below.
-$tap-target-bar: 72px;
+// Height of the phone's bottom tab bar (BottomNav.svelte), and of the floating estimate button above it.
+$bottom-nav-height: 80px;
+$floating-button-height: 56px;
 
 // The iPhone home-indicator area (needs viewport-fit=cover in src/app.html); 0 elsewhere.
 $safe-area-bottom: env(safe-area-inset-bottom, 0px);

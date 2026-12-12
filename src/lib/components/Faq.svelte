@@ -3,9 +3,11 @@
 	import { Icon } from 'm3-svelte';
 	import { faqSection, sectionIds } from '#lib/content.ts';
 	import Section from './Section.svelte';
+
+	let { tone = 'low' }: { tone?: 'surface' | 'low' } = $props();
 </script>
 
-<Section id={sectionIds.faq} title={faqSection.title} tone="low">
+<Section id={sectionIds.faq} title={faqSection.title} {tone}>
 	<div class="faq">
 		{#each faqSection.questions as item (item.question)}
 			<details class="faq__item">

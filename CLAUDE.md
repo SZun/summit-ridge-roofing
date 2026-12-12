@@ -20,7 +20,7 @@ SvelteKit 3 / Svelte 5 runes / TypeScript strict / Vite 8, `adapter-static`, m3-
 
 ## Phone layout
 
-Below 840px (`@include below(md)`) the page is an app-like shell: a pinned top bar, a bottom action bar, cards on one canvas, and estimate links that open `EstimateSheet.svelte`. Wide windows keep the website layout and the inline form. Same DOM for both; never fork components by device.
+The site has four pages (`/`, `/services`, `/projects`, `/about`), listed in `src/lib/navigation.ts`. Below 840px (`@include below(md)`) they sit in an app-like shell: a pinned top bar, bottom tabs with a floating estimate button (`BottomNav.svelte`), cards on one canvas, and estimate links that open `EstimateSheet.svelte`. Wide windows get the same pages with top links and the inline form on the home page. Same DOM for both; never fork components by device.
 
 ## Gotchas
 

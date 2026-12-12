@@ -2,9 +2,11 @@
 	import { Icon } from 'm3-svelte';
 	import { about, sectionIds } from '#lib/content.ts';
 	import Section from './Section.svelte';
+
+	let { headingLevel = 2 }: { headingLevel?: 1 | 2 } = $props();
 </script>
 
-<Section id={sectionIds.about} title={about.title} tone="low">
+<Section id={sectionIds.about} {headingLevel} title={about.title} tone="low">
 	<div class="about__layout">
 		<div class="about__story">
 			{#each about.paragraphs as paragraph (paragraph)}

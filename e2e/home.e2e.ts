@@ -97,12 +97,11 @@ test.describe('home page', () => {
 		expect(response.ok()).toBe(true);
 	});
 
-	test('gives the hero actions at least a 44px tap target', async ({ page }) => {
+	test('gives the hero actions at least a 44px tap target', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'Phones use the floating button and the tab bar instead');
 		const hero = page.getByRole('region', { name: 'Roofs built for Front Range hail' });
-		const actions = await hero.getByRole('link').filter({ visible: true }).all();
 
-		expect(actions.length).toBeGreaterThanOrEqual(1);
-		for (const action of actions) {
+		for (const action of await hero.getByRole('link').all()) {
 			const box = await action.boundingBox();
 			expect(box?.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET_PX);
 		}
@@ -157,7 +156,9 @@ test.describe('on a phone', () => {
 	const MAX_HERO_TITLE_PX = 30;
 	const MAX_SECTION_TITLE_PX = 24;
 
-	const actionBar = (page: Page) => page.getByRole('navigation', { name: 'Quick actions' });
+	const tabs = (page: Page) => page.getByRole('navigation', { name: 'Pages', exact: true });
+	const estimateButton = (page: Page) =>
+		page.getByRole('link', { name: 'Free estimate', exact: true });
 	const fontSizeOf = (locator: Locator) =>
 		locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
@@ -165,13 +166,24 @@ test.describe('on a phone', () => {
 		await page.goto('/');
 	});
 
-	test('fits the headline and the estimate action on the first screen', async ({ page }) => {
+	test('fits the headline on the first screen, clear of the floating button', async ({ page }) => {
 		const hero = page.getByRole('region', { name: 'Roofs built for Front Range hail' });
+		const heading = hero.getByRole('heading', { level: 1 });
 
-		await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
-		await expect(hero.getByRole('link', { name: 'Get a free estimate' })).toBeInViewport({
-			ratio: 1
-		});
+		await expect(heading).toBeInViewport({ ratio: 1 });
+		await expect(hero.getByRole('link', { name: 'Get a free estimate' })).toBeHidden();
+		const headingBox = await heading.boundingBox();
+		const buttonBox = await estimateButton(page).boundingBox();
+		expect((headingBox?.y ?? 0) + (headingBox?.height ?? 0)).toBeLessThan(buttonBox?.y ?? 0);
+	});
+
+	test('gives the tabs and the floating button at least a 44px tap target', async ({ page }) => {
+		const targets = [...(await tabs(page).getByRole('link').all()), estimateButton(page)];
+
+		for (const target of targets) {
+			const box = await target.boundingBox();
+			expect(box?.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET_PX);
+		}
 	});
 
 	test('sets titles at app sizes, not marketing sizes', async ({ page }) => {
@@ -189,32 +201,60 @@ test.describe('on a phone', () => {
 		expect(height).toBeLessThanOrEqual(MAX_PAGE_HEIGHT_PX);
 	});
 
-	test('keeps the call and estimate actions in thumb reach down the whole page', async ({
-		page
-	}) => {
-		await expect(actionBar(page)).toBeInViewport();
-		await expect(actionBar(page).getByRole('link', { name: /^Call/ })).toHaveAttribute(
-			'href',
-			'tel:+13035550142'
-		);
-		await expect(actionBar(page).getByRole('link', { name: 'Free estimate' })).toHaveAttribute(
-			'href',
-			'#estimate'
-		);
+	test('moves between the four pages from the bottom bar', async ({ page }) => {
+		const destinations = [
+			{ tab: 'Services', path: /\/services$/, heading: 'What we do' },
+			{ tab: 'Our work', path: /\/projects$/, heading: 'Recent projects' },
+			{ tab: 'About', path: /\/about$/, heading: 'A local crew since 2009' },
+			{ tab: 'Home', path: /\/$/, heading: 'Roofs built for Front Range hail' }
+		];
 
-		await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
-		await expect(actionBar(page)).toBeInViewport();
+		for (const { tab, path, heading } of destinations) {
+			await tabs(page).getByRole('link', { name: tab }).click();
+
+			await expect(page).toHaveURL(path);
+			await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+			await expect(tabs(page).locator('[aria-current="page"]')).toHaveText(tab);
+			await expect(tabs(page)).toBeInViewport();
+		}
+
+		await page.goBack();
+		await expect(page).toHaveURL(/\/about$/);
 	});
 
-	test('keeps the footer clear of the action bar', async ({ page }) => {
+	test('keeps a call and a free estimate one tap away on every page', async ({ page }) => {
+		for (const path of ['/', '/services', '/projects', '/about']) {
+			await page.goto(path);
+
+			await expect(estimateButton(page)).toBeInViewport();
+			await expect(page.getByRole('banner').getByRole('link', { name: /^Call/ })).toHaveAttribute(
+				'href',
+				'tel:+13035550142'
+			);
+		}
+	});
+
+	test('opens the estimate sheet on the page the visitor is on', async ({ page }) => {
+		await page.goto('/projects');
+
+		await estimateButton(page).click();
+		await expect(page.getByRole('dialog', { name: 'Free estimate' })).toBeVisible();
+		await expect(page).toHaveURL(/\/projects$/);
+
+		await page.goBack();
+		await expect(page.getByRole('dialog', { name: 'Free estimate' })).toBeHidden();
+		await expect(page).toHaveURL(/\/projects$/);
+	});
+
+	test('keeps the footer clear of the tab bar and the floating button', async ({ page }) => {
 		// Instant, because the page's smooth scrolling would still be moving when we measure.
 		await page.evaluate(() =>
 			window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
 		);
 
 		const lastLine = await page.getByRole('contentinfo').getByText(/©/).boundingBox();
-		const bar = await actionBar(page).boundingBox();
-		expect((lastLine?.y ?? 0) + (lastLine?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+		const button = await estimateButton(page).boundingBox();
+		expect((lastLine?.y ?? 0) + (lastLine?.height ?? 0)).toBeLessThanOrEqual(button?.y ?? 0);
 	});
 
 	test.describe('estimate sheet', () => {
@@ -224,7 +264,7 @@ test.describe('on a phone', () => {
 		test('walks from the action bar to a confirmed request, one question at a time', async ({
 			page
 		}) => {
-			await actionBar(page).getByRole('link', { name: 'Free estimate' }).click();
+			await estimateButton(page).click();
 			await expect(sheet(page).getByText('Step 1 of 4')).toBeVisible();
 			await expect(sheet(page).getByRole('heading', { name: 'What do you need?' })).toBeFocused();
 
@@ -260,7 +300,7 @@ test.describe('on a phone', () => {
 		});
 
 		test('fills the screen and has no accessibility violations', async ({ page }) => {
-			await page.getByRole('link', { name: 'Get a free estimate' }).click();
+			await estimateButton(page).click();
 			await expect(sheet(page)).toBeVisible();
 
 			const box = await sheet(page).boundingBox();
@@ -271,14 +311,14 @@ test.describe('on a phone', () => {
 		});
 
 		test('closes with the Back button and keeps the answers', async ({ page }) => {
-			await actionBar(page).getByRole('link', { name: 'Free estimate' }).click();
+			await estimateButton(page).click();
 			await sheet(page).getByText('Inspection', { exact: true }).click();
 
 			await page.goBack();
 			await expect(sheet(page)).toBeHidden();
 			await expect(page).toHaveURL(/\/$/);
 
-			await actionBar(page).getByRole('link', { name: 'Free estimate' }).click();
+			await estimateButton(page).click();
 			await expect(sheet(page).getByRole('radio', { name: 'Inspection' })).toBeChecked();
 		});
 
@@ -294,7 +334,7 @@ test.describe('on a phone', () => {
 	test('pins a one-row header with no section links', async ({ page }) => {
 		const header = page.getByRole('banner');
 
-		await expect(header.getByRole('navigation', { name: 'Sections' })).toBeHidden();
+		await expect(header.getByRole('navigation', { name: 'Site pages' })).toBeHidden();
 		await expect(header.getByRole('link', { name: /^Call/ })).toBeVisible();
 		expect((await header.boundingBox())?.height).toBe(64);
 
@@ -315,20 +355,43 @@ test('keeps marketing-size titles and the section links on a desktop', async ({
 		Number.parseFloat(getComputedStyle(element).fontSize)
 	);
 	expect(fontSize).toBeGreaterThanOrEqual(36);
-	await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-	await expect(page.getByRole('navigation', { name: 'Quick actions' })).toBeHidden();
+	await expect(page.getByRole('navigation', { name: 'Site pages' })).toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Pages', exact: true })).toBeHidden();
 });
 
+test('reaches every page from the top links on a desktop', async ({ page, isMobile }) => {
+	test.skip(isMobile, 'Phones use the bottom bar');
+	await page.goto('/');
+	const nav = page.getByRole('banner').getByRole('navigation', { name: 'Site pages' });
+
+	await nav.getByRole('link', { name: 'Our work' }).click();
+	await expect(page).toHaveURL(/\/projects$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recent projects');
+	await expect(nav.locator('[aria-current="page"]')).toHaveText('Our work');
+
+	await page.getByRole('banner').getByRole('link', { name: 'Get estimate' }).click();
+	await expect(page.getByRole('form', { name: 'Estimate request' })).toBeInViewport();
+
+	await page.getByRole('banner').getByRole('link', { name: 'Summit Ridge Roofing home' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+		'Roofs built for Front Range hail'
+	);
+});
+
+const PAGE_PATHS = ['/', '/services', '/projects', '/about'];
+
 for (const colorScheme of ['light', 'dark'] as const) {
-	test.describe(`home page in ${colorScheme} mode`, () => {
+	test.describe(`in ${colorScheme} mode`, () => {
 		// Set before navigation, like a real visitor, so no color transition is in flight during the scan.
 		test.use({ colorScheme });
 
-		test('has no WCAG 2.2 AA violations', async ({ page }) => {
-			await page.goto('/');
+		for (const path of PAGE_PATHS) {
+			test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
+				await page.goto(path);
 
-			await expectNoAccessibilityViolations(page);
-		});
+				await expectNoAccessibilityViolations(page);
+			});
+		}
 	});
 }
 
@@ -340,23 +403,25 @@ const PHONE_CASES = [
 ];
 
 for (const { name, width, textScale } of PHONE_CASES) {
-	test(`never scrolls sideways on ${name}`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 800 });
-		await page.goto('/');
-		await page.evaluate((scale) => {
-			document.documentElement.style.fontSize = `${scale * 100}%`;
-		}, textScale);
+	for (const path of PAGE_PATHS) {
+		test(`${path} never scrolls sideways on ${name}`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto(path);
+			await page.evaluate((scale) => {
+				document.documentElement.style.fontSize = `${scale * 100}%`;
+			}, textScale);
 
-		const overflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-		);
-		expect(overflow, 'content wider than the screen').toBe(0);
+			const overflow = await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			);
+			expect(overflow, 'content wider than the screen').toBe(0);
 
-		// Belt and braces: an actual attempt to scroll sideways must go nowhere.
-		const scrolledTo = await page.evaluate(() => {
-			window.scrollTo({ left: 200, behavior: 'instant' });
-			return window.scrollX;
+			// Belt and braces: an actual attempt to scroll sideways must go nowhere.
+			const scrolledTo = await page.evaluate(() => {
+				window.scrollTo({ left: 200, behavior: 'instant' });
+				return window.scrollX;
+			});
+			expect(scrolledTo, 'page moved sideways').toBe(0);
 		});
-		expect(scrolledTo, 'page moved sideways').toBe(0);
-	});
+	}
 }

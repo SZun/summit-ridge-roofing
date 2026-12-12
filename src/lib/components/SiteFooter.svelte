@@ -32,8 +32,10 @@
 
 <style lang="scss">
 	.site-footer {
-		/* On phones the footer runs on under the action bar (ActionBar.svelte), so the bar never covers it. */
-		padding-block: $section-gap calc($section-gap + $tap-target-bar + $safe-area-bottom);
+		/* On phones the footer runs on under the tab bar and its floating button (BottomNav.svelte), so they
+		   never cover its last line. */
+		padding-block: $section-gap
+			calc($section-gap + $bottom-nav-height + $floating-button-height + $safe-area-bottom);
 
 		@include respond-to(md) {
 			padding-block-end: $section-gap;

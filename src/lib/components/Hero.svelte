@@ -3,7 +3,8 @@
 	import iconCheck from '@ktibow/iconset-material-symbols/check-rounded';
 	import { Button, Icon } from 'm3-svelte';
 	import heroPhoto from '#lib/assets/photos/hero-house.jpg?enhanced';
-	import { hero, sectionIds } from '#lib/content.ts';
+	import { hero } from '#lib/content.ts';
+	import { estimateHref } from '#lib/navigation.ts';
 	import { site } from '#lib/site.ts';
 </script>
 
@@ -14,12 +15,10 @@
 			<p class="hero__lead">{hero.lead}</p>
 
 			<div id="hero-actions" class="hero__actions">
-				<Button variant="filled" size="m" href="#{sectionIds.estimate}">Get a free estimate</Button>
-				<span class="hero__call">
-					<Button variant="tonal" size="m" iconType="left" href="tel:{site.phone.e164}">
-						<Icon icon={iconCall} />Call {site.phone.display}
-					</Button>
-				</span>
+				<Button variant="filled" size="m" href={estimateHref()}>Get a free estimate</Button>
+				<Button variant="tonal" size="m" iconType="left" href="tel:{site.phone.e164}">
+					<Icon icon={iconCall} />Call {site.phone.display}
+				</Button>
 			</div>
 
 			<ul class="hero__highlights">
@@ -110,6 +109,7 @@
 		}
 	}
 
+	/* Wide windows only: phones have the floating estimate button and the call button in the top bar. */
 	.hero__actions {
 		@include cta-colors;
 
@@ -117,23 +117,13 @@
 		--m3c-secondary-container: var(--m3c-primary-fixed);
 		--m3c-on-secondary-container: var(--m3c-on-primary-fixed);
 
-		display: grid;
-		gap: $space-2 $space-4;
-		margin-block-start: $space-4;
+		display: none;
 
 		@include respond-to(md) {
 			display: flex;
 			flex-wrap: wrap;
+			gap: $space-2 $space-4;
 			margin-block-start: $space-8;
-		}
-	}
-
-	/* The phone shell already has a call button in the top bar and the action bar. */
-	.hero__call {
-		display: none;
-
-		@include respond-to(md) {
-			display: contents;
 		}
 	}
 

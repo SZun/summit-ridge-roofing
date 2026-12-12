@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import About from './About.svelte';
-import ActionBar from './ActionBar.svelte';
+import BottomNav from './BottomNav.svelte';
 import Faq from './Faq.svelte';
 import Hero from './Hero.svelte';
 import HowItWorks from './HowItWorks.svelte';
@@ -12,28 +12,38 @@ import Services from './Services.svelte';
 import SiteFooter from './SiteFooter.svelte';
 import TopAppBar from './TopAppBar.svelte';
 
+// The tests render as if the visitor were on the Services page.
+vi.mock('$app/state', () => ({ page: { state: {}, route: { id: '/services' } } }));
+
+const hrefOf = (link: HTMLElement) => link.getAttribute('href') ?? '';
+
 describe('TopAppBar', () => {
-	it('offers the wordmark, section links and both ways to get in touch', () => {
+	it('offers the wordmark, links to the pages and both ways to get in touch', () => {
 		render(TopAppBar);
 
 		const banner = screen.getByRole('banner');
-		expect(within(banner).getByRole('link', { name: 'Summit Ridge Roofing home' })).toHaveAttribute(
-			'href',
-			'#top'
+		expect(hrefOf(within(banner).getByRole('link', { name: 'Summit Ridge Roofing home' }))).toMatch(
+			/\/$/
 		);
-		const nav = within(banner).getByRole('navigation', { name: 'Sections' });
-		expect(
-			within(nav)
-				.getAllByRole('link')
-				.map((link) => link.getAttribute('href'))
-		).toEqual(['#services', '#about', '#projects']);
+		const nav = within(banner).getByRole('navigation', { name: 'Site pages' });
+		const links = within(nav).getAllByRole('link');
+		expect(links.map((link) => link.textContent?.trim())).toEqual([
+			'Services',
+			'Our work',
+			'About'
+		]);
+		expect(links.map(hrefOf)).toEqual([
+			expect.stringMatching(/\/services$/),
+			expect.stringMatching(/\/projects$/),
+			expect.stringMatching(/\/about$/)
+		]);
+		expect(within(nav).getByRole('link', { current: 'page' })).toHaveTextContent('Services');
 		expect(within(banner).getByRole('link', { name: 'Call 303-555-0142' })).toHaveAttribute(
 			'href',
 			'tel:+13035550142'
 		);
-		expect(within(banner).getByRole('link', { name: 'Get estimate' })).toHaveAttribute(
-			'href',
-			'#estimate'
+		expect(hrefOf(within(banner).getByRole('link', { name: 'Get estimate' }))).toMatch(
+			/\/#estimate$/
 		);
 	});
 
@@ -51,9 +61,8 @@ describe('Hero', () => {
 		expect(
 			screen.getByRole('heading', { level: 1, name: 'Roofs built for Front Range hail' })
 		).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'Get a free estimate' })).toHaveAttribute(
-			'href',
-			'#estimate'
+		expect(hrefOf(screen.getByRole('link', { name: 'Get a free estimate' }))).toMatch(
+			/\/#estimate$/
 		);
 		expect(screen.getByRole('link', { name: 'Call 303-555-0142' })).toHaveAttribute(
 			'href',
@@ -71,6 +80,12 @@ describe('Hero', () => {
 });
 
 describe('Services', () => {
+	it('can head a page of its own', () => {
+		render(Services, { headingLevel: 1 });
+
+		expect(screen.getByRole('heading', { level: 1, name: 'What we do' })).toBeInTheDocument();
+	});
+
 	it('presents the four services as headed cards', () => {
 		render(Services);
 
@@ -85,9 +100,8 @@ describe('Services', () => {
 		render(Services);
 
 		expect(screen.getByRole('heading', { name: 'Hail in your neighborhood?' })).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'Book a free inspection' })).toHaveAttribute(
-			'href',
-			'#estimate'
+		expect(hrefOf(screen.getByRole('link', { name: 'Book a free inspection' }))).toMatch(
+			/\/#estimate$/
 		);
 	});
 });
@@ -129,19 +143,27 @@ describe('SiteFooter', () => {
 	});
 });
 
-describe('ActionBar', () => {
-	it('offers a call link and a link to the estimate form', () => {
-		render(ActionBar);
+describe('BottomNav', () => {
+	it('links to the four pages and marks the one the visitor is on', () => {
+		render(BottomNav);
 
-		const bar = screen.getByRole('navigation', { name: 'Quick actions' });
-		expect(within(bar).getByRole('link', { name: /^Call/ })).toHaveAttribute(
-			'href',
-			'tel:+13035550142'
-		);
-		expect(within(bar).getByRole('link', { name: 'Free estimate' })).toHaveAttribute(
-			'href',
-			'#estimate'
-		);
+		const nav = screen.getByRole('navigation', { name: 'Pages' });
+		const links = within(nav).getAllByRole('link');
+		expect(links.map((link) => link.textContent?.trim())).toEqual([
+			'Home',
+			'Services',
+			'Our work',
+			'About'
+		]);
+		expect(hrefOf(links[0])).toMatch(/\/$/);
+		expect(hrefOf(links[2])).toMatch(/\/projects$/);
+		expect(within(nav).getByRole('link', { current: 'page' })).toHaveTextContent('Services');
+	});
+
+	it('keeps a free estimate one tap away', () => {
+		render(BottomNav);
+
+		expect(hrefOf(screen.getByRole('link', { name: 'Free estimate' }))).toMatch(/\/#estimate$/);
 	});
 });
 

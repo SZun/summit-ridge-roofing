@@ -1,39 +1,59 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import Page from './+page.svelte';
+import AboutPage from './about/+page.svelte';
+import HomePage from './+page.svelte';
+import ProjectsPage from './projects/+page.svelte';
+import ServicesPage from './services/+page.svelte';
 
 // SvelteKit's generated env module reads a dev-server global that doesn't exist under Vitest.
 vi.mock('$app/env/public', () => ({ PUBLIC_CONTACT_ENDPOINT: '' }));
-vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
-vi.mock('$app/state', () => ({ page: { state: {} } }));
+
+const headings = (level: number) =>
+	screen.getAllByRole('heading', { level }).map((heading) => heading.textContent?.trim());
 
 describe('home page', () => {
-	it('renders a single top-level heading', () => {
-		render(Page);
+	it('leads with the hero and summarizes the business in reading order', () => {
+		render(HomePage);
 
-		expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-	});
-
-	it('includes every section in reading order', () => {
-		render(Page);
-
-		expect(
-			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
-		).toEqual([
+		expect(headings(1)).toEqual(['Roofs built for Front Range hail']);
+		expect(headings(2)).toEqual([
 			'What we do',
 			'What neighbors say',
-			'Recent projects',
 			'How it works',
-			'A local crew since 2009',
-			'Where we work',
-			'Common questions',
 			'Request a free estimate'
 		]);
 	});
 
 	it('includes the estimate request form', () => {
-		render(Page);
+		render(HomePage);
 
 		expect(screen.getByRole('form', { name: 'Estimate request' })).toBeInTheDocument();
+	});
+});
+
+describe('services page', () => {
+	it('is headed by the services, then how it works and common questions', () => {
+		render(ServicesPage);
+
+		expect(headings(1)).toEqual(['What we do']);
+		expect(headings(2)).toEqual(['How it works', 'Common questions']);
+	});
+});
+
+describe('projects page', () => {
+	it('is headed by recent projects, followed by reviews', () => {
+		render(ProjectsPage);
+
+		expect(headings(1)).toEqual(['Recent projects']);
+		expect(headings(2)).toEqual(['What neighbors say']);
+	});
+});
+
+describe('about page', () => {
+	it('is headed by the story, then where we work and how to get in touch', () => {
+		render(AboutPage);
+
+		expect(headings(1)).toEqual(['A local crew since 2009']);
+		expect(headings(2)).toEqual(['Where we work', 'Request a free estimate']);
 	});
 });

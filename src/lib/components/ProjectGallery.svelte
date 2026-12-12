@@ -32,13 +32,17 @@
 			place: 'Boulder'
 		}
 	];
+
+	let { headingLevel = 2 }: { headingLevel?: 1 | 2 } = $props();
 </script>
 
-<Section id={sectionIds.projects} title={projectsSection.title} lead={projectsSection.lead}>
-	<!-- On phones the list scrolls sideways, so keyboard users need to be able to focus it (axe:
-	     scrollable-region-focusable). -->
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<ul class="gallery" aria-label="Project photos" tabindex="0">
+<Section
+	id={sectionIds.projects}
+	{headingLevel}
+	title={projectsSection.title}
+	lead={projectsSection.lead}
+>
+	<ul class="gallery" aria-label="Project photos">
 		{#each projects as project, index (project.caption)}
 			<li class="gallery__item" class:gallery__item--feature={index === 0}>
 				<figure class="gallery__figure">
@@ -62,40 +66,23 @@
 </Section>
 
 <style lang="scss">
-	/* Compact windows: a swipeable row that runs to the screen edges, the next photo peeking in. */
+	/* Phones: one photo after another, down the page. Wide windows: a bento grid. */
 	.gallery {
 		display: grid;
-		grid-auto-columns: 85%;
-		grid-auto-flow: column;
-		gap: $space-4;
-		margin: 0 calc(-1 * $margin-compact);
-		padding: 0 $margin-compact;
-		overflow-x: auto;
+		gap: $space-6;
+		margin: 0;
+		padding: 0;
 		list-style: none;
-		overscroll-behavior-x: contain;
-		scroll-padding-inline: $margin-compact;
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
 
 		@include respond-to(sm) {
 			grid-template-columns: repeat(2, 1fr);
-			grid-auto-columns: auto;
-			grid-auto-flow: row;
 			gap: $gutter;
-			margin: 0;
-			padding: 0;
-			overflow: visible;
-			scroll-snap-type: none;
 		}
 
 		@include respond-to(md) {
 			grid-template-rows: repeat(2, 18rem);
 			grid-template-columns: 3fr 2fr 2fr;
 		}
-	}
-
-	.gallery__item {
-		scroll-snap-align: start;
 	}
 
 	.gallery__item--feature {

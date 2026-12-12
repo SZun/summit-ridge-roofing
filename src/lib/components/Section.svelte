@@ -27,21 +27,26 @@
 </section>
 
 <style lang="scss">
+	/* Phones: every section is a group on one canvas. Wide windows: full-width bands in alternating tones. */
 	.section {
-		padding-block: $section-padding;
+		padding-block: $section-padding-compact;
 		scroll-margin-top: $app-bar-height;
-	}
 
-	.section--surface {
-		background-color: var(--m3c-surface);
+		@include respond-to(md) {
+			padding-block: $section-padding;
+		}
 	}
 
 	.section--low {
-		background-color: var(--m3c-surface-container-low);
+		@include respond-to(md) {
+			background-color: var(--m3c-surface-container-low);
+		}
 	}
 
 	.section--container {
-		background-color: var(--m3c-surface-container);
+		@include respond-to(md) {
+			background-color: var(--m3c-surface-container);
+		}
 	}
 
 	.section__inner {
@@ -50,29 +55,36 @@
 
 	// Headings center over the content on wide windows; running text below stays left-aligned.
 	.section__header {
-		margin-block-end: $section-gap;
+		margin-block-end: $space-4;
 
 		@include respond-to(md) {
+			margin-block-end: $section-gap;
 			text-align: center;
 		}
 	}
 
 	.section__title {
-		@include type(headline-large);
+		@include type(headline-small);
 
 		margin: 0;
 		color: var(--m3c-on-surface);
+
+		@include respond-to(md) {
+			@include type(headline-large);
+		}
 	}
 
 	.section__lead {
-		@include type(lead);
+		@include type(body-large);
 		@include readable-measure;
 
-		margin: $space-4 0 0;
+		margin: $space-1 0 0;
 		color: var(--m3c-on-surface-variant);
 
 		@include respond-to(md) {
-			margin-inline: auto;
+			@include type(lead);
+
+			margin: $space-4 auto 0;
 		}
 	}
 </style>

@@ -205,10 +205,6 @@
 {/if}
 
 <style lang="scss">
-	.estimate-form {
-		--m3v-background: var(--m3c-surface-container-lowest);
-	}
-
 	.estimate-form__grid {
 		display: grid;
 		gap: $space-4;

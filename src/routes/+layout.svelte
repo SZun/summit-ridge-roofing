@@ -34,6 +34,7 @@
 		display: flex;
 		flex-direction: column;
 		min-height: 100dvh;
+		background-color: var(--m3c-surface);
 	}
 
 	.app__main {

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from './a11y';
 
 const MIN_TAP_TARGET_PX = 44;
@@ -73,11 +73,9 @@ test.describe('home page', () => {
 
 	test('gives the hero actions at least a 44px tap target', async ({ page }) => {
 		const hero = page.getByRole('region', { name: 'Roofs built for Front Range hail' });
-		const actions = [
-			hero.getByRole('link', { name: 'Get a free estimate' }),
-			hero.getByRole('link', { name: /^Call / })
-		];
+		const actions = await hero.getByRole('link').filter({ visible: true }).all();
 
+		expect(actions.length).toBeGreaterThanOrEqual(1);
 		for (const action of actions) {
 			const box = await action.boundingBox();
 			expect(box?.height).toBeGreaterThanOrEqual(MIN_TAP_TARGET_PX);
@@ -125,23 +123,35 @@ test.describe('home page', () => {
 test.describe('on a phone', () => {
 	test.skip(({ isMobile }) => !isMobile, 'These layouts only apply to compact screens');
 
-	// A page this long is about six and a half iPhone screens; it was more than eight before.
+	// About six and a half iPhone screens.
 	const MAX_PAGE_HEIGHT_PX = 5600;
+	const MAX_HERO_TITLE_PX = 30;
+	const MAX_SECTION_TITLE_PX = 24;
 
 	const actionBar = (page: Page) => page.getByRole('navigation', { name: 'Quick actions' });
+	const fontSizeOf = (locator: Locator) =>
+		locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/');
 	});
 
-	test('fits the headline and both actions on the first screen', async ({ page }) => {
+	test('fits the headline and the estimate action on the first screen', async ({ page }) => {
 		const hero = page.getByRole('region', { name: 'Roofs built for Front Range hail' });
 
 		await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
 		await expect(hero.getByRole('link', { name: 'Get a free estimate' })).toBeInViewport({
 			ratio: 1
 		});
-		await expect(hero.getByRole('link', { name: /^Call/ })).toBeInViewport({ ratio: 1 });
+	});
+
+	test('sets titles at app sizes, not marketing sizes', async ({ page }) => {
+		expect(await fontSizeOf(page.getByRole('heading', { level: 1 }))).toBeLessThanOrEqual(
+			MAX_HERO_TITLE_PX
+		);
+		for (const title of await page.getByRole('heading', { level: 2 }).all()) {
+			expect(await fontSizeOf(title)).toBeLessThanOrEqual(MAX_SECTION_TITLE_PX);
+		}
 	});
 
 	test('keeps the page short enough to scan', async ({ page }) => {
@@ -150,13 +160,10 @@ test.describe('on a phone', () => {
 		expect(height).toBeLessThanOrEqual(MAX_PAGE_HEIGHT_PX);
 	});
 
-	test('shows call and estimate actions after the hero, and hides them at the form', async ({
+	test('keeps the call and estimate actions in thumb reach down the whole page', async ({
 		page
 	}) => {
-		await expect(actionBar(page)).toBeHidden();
-
-		await page.locator('#services').scrollIntoViewIfNeeded();
-		await expect(actionBar(page)).toBeVisible();
+		await expect(actionBar(page)).toBeInViewport();
 		await expect(actionBar(page).getByRole('link', { name: /^Call/ })).toHaveAttribute(
 			'href',
 			'tel:+13035550142'
@@ -166,22 +173,47 @@ test.describe('on a phone', () => {
 			'#estimate'
 		);
 
-		await estimateForm(page).scrollIntoViewIfNeeded();
-		await expect(actionBar(page)).toBeHidden();
-		await expect(page.locator('nav[aria-label="Quick actions"]')).toHaveAttribute('inert');
+		await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+		await expect(actionBar(page)).toBeInViewport();
 	});
 
-	test('tucks the header away while scrolling down and brings it back on scroll up', async ({
-		page
-	}) => {
+	test('keeps the footer clear of the action bar', async ({ page }) => {
+		// Instant, because the page's smooth scrolling would still be moving when we measure.
+		await page.evaluate(() =>
+			window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+		);
+
+		const lastLine = await page.getByRole('contentinfo').getByText(/©/).boundingBox();
+		const bar = await actionBar(page).boundingBox();
+		expect((lastLine?.y ?? 0) + (lastLine?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+	});
+
+	test('pins a one-row header with no section links', async ({ page }) => {
 		const header = page.getByRole('banner');
 
-		await page.evaluate(() => window.scrollTo(0, 1200));
-		await expect(header).not.toBeInViewport();
+		await expect(header.getByRole('navigation', { name: 'Sections' })).toBeHidden();
+		await expect(header.getByRole('link', { name: /^Call/ })).toBeVisible();
+		expect((await header.boundingBox())?.height).toBe(64);
 
-		await page.evaluate(() => window.scrollTo(0, 1100));
+		await page.evaluate(() => window.scrollTo(0, 1200));
 		await expect(header).toBeInViewport();
 	});
+});
+
+test('keeps marketing-size titles and the section links on a desktop', async ({
+	page,
+	isMobile
+}) => {
+	test.skip(isMobile, 'The website layout applies to wide screens');
+	await page.goto('/');
+
+	const title = page.getByRole('heading', { level: 2 }).first();
+	const fontSize = await title.evaluate((element) =>
+		Number.parseFloat(getComputedStyle(element).fontSize)
+	);
+	expect(fontSize).toBeGreaterThanOrEqual(36);
+	await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Quick actions' })).toBeHidden();
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

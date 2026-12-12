@@ -15,9 +15,11 @@
 
 			<div id="hero-actions" class="hero__actions">
 				<Button variant="filled" size="m" href="#{sectionIds.estimate}">Get a free estimate</Button>
-				<Button variant="tonal" size="m" iconType="left" href="tel:{site.phone.e164}">
-					<Icon icon={iconCall} />Call {site.phone.display}
-				</Button>
+				<span class="hero__call">
+					<Button variant="tonal" size="m" iconType="left" href="tel:{site.phone.e164}">
+						<Icon icon={iconCall} />Call {site.phone.display}
+					</Button>
+				</span>
 			</div>
 
 			<ul class="hero__highlights">
@@ -40,37 +42,72 @@
 </section>
 
 <style lang="scss">
+	/* Phones: a card on the canvas, the photo fading into the brand color behind the headline.
+	   Wide windows: a full-width band with the copy beside the photo. */
 	.hero {
-		padding-block: $section-padding;
-		background-color: var(--m3c-primary-container);
-		color: var(--m3c-primary-fixed);
+		padding: $space-2 $margin-compact $section-padding-compact;
+
+		@include respond-to(md) {
+			padding: $section-padding 0;
+			background-color: var(--m3c-primary-container);
+			color: var(--m3c-primary-fixed);
+		}
 	}
 
 	.hero__inner {
-		@include content-column;
-
 		display: grid;
-		gap: $section-gap;
-		align-items: center;
+
+		@include below(md) {
+			overflow: hidden;
+			border-radius: var(--m3-shape-extra-large);
+			background-color: var(--m3c-primary-container);
+			color: var(--m3c-primary-fixed);
+		}
 
 		@include respond-to(md) {
+			@include content-column;
+
 			grid-template-columns: 7fr 5fr;
+			gap: $section-gap;
+			align-items: center;
+		}
+	}
+
+	.hero__copy {
+		display: grid;
+
+		@include below(md) {
+			/* Sits over the faded foot of the photo. */
+			position: relative;
+			z-index: 1;
+			margin-block-start: calc(-1 * $space-12);
+			padding: 0 $space-4 $space-4;
 		}
 	}
 
 	.hero__title {
-		@include type(display-large);
+		@include type(headline-large);
 
-		max-width: 13ch;
 		margin: 0;
+
+		@include respond-to(md) {
+			@include type(display-large);
+
+			max-width: 13ch;
+		}
 	}
 
 	.hero__lead {
-		@include type(lead);
-		@include readable-measure;
+		@include type(body-large);
 
-		max-width: 52ch;
-		margin: $space-8 0 0;
+		margin: $space-2 0 0;
+
+		@include respond-to(md) {
+			@include type(lead);
+
+			max-width: 52ch;
+			margin-block-start: $space-8;
+		}
 	}
 
 	.hero__actions {
@@ -80,24 +117,50 @@
 		--m3c-secondary-container: var(--m3c-primary-fixed);
 		--m3c-on-secondary-container: var(--m3c-on-primary-fixed);
 
-		/* Full-width, stacked actions on compact windows; side by side from `sm`. */
 		display: grid;
 		gap: $space-2 $space-4;
-		margin-block-start: $space-8;
+		margin-block-start: $space-4;
 
-		@include respond-to(sm) {
+		@include respond-to(md) {
 			display: flex;
 			flex-wrap: wrap;
+			margin-block-start: $space-8;
+		}
+	}
+
+	/* The phone shell already has a call button in the top bar and the action bar. */
+	.hero__call {
+		display: none;
+
+		@include respond-to(md) {
+			display: contents;
 		}
 	}
 
 	.hero__highlights {
 		display: flex;
 		flex-wrap: wrap;
-		gap: $space-2 $space-8;
-		margin: $space-8 0 0;
+		gap: $space-2;
+		margin: $space-4 0 0;
 		padding: 0;
 		list-style: none;
+
+		@include below(md) {
+			/* Trust chips read before the button on phones. */
+			order: -1;
+		}
+
+		@include respond-to(md) {
+			gap: $space-2 $space-8;
+			margin-block-start: $space-8;
+		}
+	}
+
+	.hero__title,
+	.hero__lead {
+		@include below(md) {
+			order: -2;
+		}
 	}
 
 	.hero__highlight {
@@ -106,27 +169,43 @@
 		display: inline-flex;
 		gap: $space-1;
 		align-items: center;
+
+		@include below(md) {
+			padding: $space-1 $space-3 $space-1 $space-2;
+			border-radius: var(--m3-shape-small);
+			background-color: color-mix(in srgb, var(--m3c-primary-fixed) 16%, transparent);
+		}
 	}
 
 	.hero__media {
 		position: relative;
-		margin-block-end: $space-8;
 
-		@include respond-to(md) {
-			margin-block-end: 0;
+		@include below(md) {
+			order: -1;
+
+			&::after {
+				position: absolute;
+				inset: 0;
+				background-image: linear-gradient(
+					to bottom,
+					transparent 20%,
+					var(--m3c-primary-container) 80%
+				);
+				content: '';
+			}
 		}
 	}
 
 	.hero__photo {
 		width: 100%;
 		height: auto;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 2 / 1;
 		object-fit: cover;
-		border-radius: $shape-extra-extra-large;
-		animation: hero-photo-enter 500ms var(--m3-timing-function-emphasized-decel) both;
 
 		@include respond-to(md) {
 			aspect-ratio: 4 / 5;
+			border-radius: $shape-extra-extra-large;
+			animation: hero-photo-enter 500ms var(--m3-timing-function-emphasized-decel) both;
 		}
 
 		@media (prefers-reduced-motion: reduce) {

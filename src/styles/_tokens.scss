@@ -102,6 +102,9 @@ $content-max-width: 1200px;
 // One vertical rhythm for every band (hero, sections, footer): 56px at a 360px viewport to 96px at 1280px.
 $section-padding: clamp(3.5rem, 2.5217rem + 4.3478vw, 6rem);
 
+// On phones, groups sit closer, like screens of an app: 16px above and below each makes 32px between.
+$section-padding-compact: $space-4;
+
 // Space between a section's heading block and its content, and between stacked blocks within a section.
 $section-gap: clamp(2rem, 1.6087rem + 1.7391vw, 3rem);
 

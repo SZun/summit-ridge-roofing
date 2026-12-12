@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card } from 'm3-svelte';
+	import { Button } from 'm3-svelte';
 	import stormPhoto from '#lib/assets/photos/storm-damage.jpg?enhanced';
 	import { sectionIds, services, stormCallout } from '#lib/content.ts';
 	import IconBadge from './IconBadge.svelte';
@@ -14,13 +14,9 @@
 	<ul class="services__grid">
 		{#each services as service (service.title)}
 			<li class="services__item">
-				<Card variant="filled">
-					<div class="services__card">
-						<span class="services__icon"><IconBadge icon={service.icon} size={56} /></span>
-						<h3 class="services__title">{service.title}</h3>
-						<p class="services__text">{service.description}</p>
-					</div>
-				</Card>
+				<span class="services__icon"><IconBadge icon={service.icon} size={56} /></span>
+				<h3 class="services__title">{service.title}</h3>
+				<p class="services__text">{service.description}</p>
 			</li>
 		{/each}
 	</ul>
@@ -44,17 +40,21 @@
 </Section>
 
 <style lang="scss">
+	/* Compact windows: one card holding a list of rows, the icon beside the text.
+	   From `sm`: a grid of cards with the icon on top. */
 	.services__grid {
-		--m3-card-shape: var(--m3-shape-large-increased);
-
-		display: grid;
-		gap: $gutter;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 
+		@include below(sm) {
+			@include card;
+		}
+
 		@include respond-to(sm) {
+			display: grid;
 			grid-template-columns: repeat(2, 1fr);
+			gap: $gutter;
 		}
 
 		@include respond-to(lg) {
@@ -64,21 +64,24 @@
 
 	.services__item {
 		display: grid;
-	}
-
-	/* Compact windows: a row with the icon beside the text. From `sm`: a card with the icon on top. */
-	.services__card {
-		display: grid;
 		grid-template-columns: auto 1fr;
 		gap: $space-1 $space-4;
 		align-items: start;
-		height: 100%;
+		padding: $space-4;
+
+		@include below(sm) {
+			& + & {
+				border-top: 1px solid var(--m3c-outline-variant);
+			}
+		}
 
 		@include respond-to(sm) {
 			display: flex;
 			flex-direction: column;
 			gap: $space-4;
-			padding: $space-2;
+			padding: $space-6;
+			border-radius: var(--m3-shape-large-increased);
+			background-color: var(--m3c-surface-container-highest);
 		}
 	}
 
@@ -88,21 +91,27 @@
 	}
 
 	.services__title {
-		@include type(title-large);
+		@include type(title-medium-emphasized);
 
 		margin: 0;
 		color: var(--m3c-on-surface);
 
 		@include respond-to(sm) {
+			@include type(title-large);
+
 			margin-block-start: $space-2;
 		}
 	}
 
 	.services__text {
-		@include type(body-large);
+		@include type(body-medium);
 
 		margin: 0;
 		color: var(--m3c-on-surface-variant);
+
+		@include respond-to(sm) {
+			@include type(body-large);
+		}
 	}
 
 	.storm-callout {
@@ -111,9 +120,15 @@
 		--m3c-on-primary: var(--m3c-tertiary-container-subtle);
 
 		display: grid;
-		margin-block-start: $section-gap;
+		margin-block-start: $space-8;
 		overflow: hidden;
-		border-radius: $shape-extra-large-increased;
+		border-radius: var(--m3-shape-extra-large);
+
+		@include respond-to(md) {
+			margin-block-start: $section-gap;
+			border-radius: $shape-extra-large-increased;
+		}
+
 		background-color: var(--m3c-tertiary-container-subtle);
 		color: var(--m3c-on-tertiary-container-subtle);
 
@@ -138,7 +153,7 @@
 		flex-direction: column;
 		gap: $space-4;
 		align-items: flex-start;
-		padding: $card-padding;
+		padding: $space-4;
 
 		@include respond-to(sm) {
 			padding: $space-8;

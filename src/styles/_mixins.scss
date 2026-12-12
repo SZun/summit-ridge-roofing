@@ -1,14 +1,32 @@
 @use 'sass:map';
 @use 'tokens';
 
-@mixin respond-to($breakpoint) {
-	@if not map.has-key(tokens.$breakpoints, $breakpoint) {
-		@error 'Unknown breakpoint `#{$breakpoint}`. Use one of #{map.keys(tokens.$breakpoints)}.';
+@function breakpoint($name) {
+	@if not map.has-key(tokens.$breakpoints, $name) {
+		@error 'Unknown breakpoint `#{$name}`. Use one of #{map.keys(tokens.$breakpoints)}.';
 	}
 
-	@media (min-width: map.get(tokens.$breakpoints, $breakpoint)) {
+	@return map.get(tokens.$breakpoints, $name);
+}
+
+@mixin respond-to($breakpoint) {
+	@media (min-width: breakpoint($breakpoint)) {
 		@content;
 	}
+}
+
+/// Styles for windows narrower than a breakpoint. `below(md)` is the phone layout: an app-like shell
+/// with cards on one canvas. It never overlaps `respond-to(md)`, so neither has to undo the other.
+@mixin below($breakpoint) {
+	@media (width < breakpoint($breakpoint)) {
+		@content;
+	}
+}
+
+/// A group of content on the phone canvas: a tinted, rounded card.
+@mixin card {
+	border-radius: var(--m3-shape-extra-large);
+	background-color: var(--m3c-surface-container);
 }
 
 /// Recolors filled m3-svelte buttons inside this element with the amber call-to-action color.

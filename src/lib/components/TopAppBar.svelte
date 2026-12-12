@@ -4,36 +4,15 @@
 	import { Button, Icon } from 'm3-svelte';
 	import { navLinks, sectionIds } from '#lib/content.ts';
 	import { site } from '#lib/site.ts';
-	import { isHeaderVisible } from '#lib/visibility.ts';
 
-	let header: HTMLElement;
-	let previousY = 0;
 	let isScrolled = $state(false);
-	let isVisible = $state(true);
-
-	function onScroll() {
-		const currentY = window.scrollY;
-		isScrolled = currentY > 0;
-		isVisible = isHeaderVisible({
-			previousY,
-			currentY,
-			wasVisible: isVisible,
-			headerHeight: header.offsetHeight
-		});
-		previousY = currentY;
-	}
 </script>
 
-<svelte:window onscroll={onScroll} />
+<svelte:window onscroll={() => (isScrolled = window.scrollY > 0)} />
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header
-	bind:this={header}
-	class="top-app-bar"
-	class:top-app-bar--scrolled={isScrolled}
-	class:top-app-bar--tucked={!isVisible}
->
+<header class="top-app-bar" class:top-app-bar--scrolled={isScrolled}>
 	<div class="top-app-bar__row">
 		<a class="top-app-bar__brand" href="#top" aria-label="{site.name} home">
 			<span class="top-app-bar__logo"><Icon icon={iconRoofing} size={22} /></span>
@@ -83,9 +62,7 @@
 		top: 0;
 		z-index: 10;
 		background-color: var(--m3c-surface);
-		transition:
-			background-color 300ms var(--m3-timing-function-emphasized-decel),
-			transform 300ms var(--m3-timing-function-emphasized-decel);
+		transition: background-color 300ms var(--m3-timing-function-emphasized-decel);
 
 		@media (prefers-reduced-motion: reduce) {
 			transition: none;
@@ -96,31 +73,22 @@
 		background-color: var(--m3c-surface-container);
 	}
 
-	// On compact windows the header slides away while reading down and returns on scroll up; the bottom
-	// action bar keeps the call and estimate actions in reach. It always returns for keyboard focus.
-	.top-app-bar--tucked:not(:focus-within) {
-		transform: translateY(-100%);
-
-		@include respond-to(md) {
-			transform: none;
-		}
-	}
-
 	.top-app-bar__row {
 		@include content-column;
 
+		/* Phones get an app bar: one row with the wordmark and a call button. The bottom action bar and
+		   the page itself replace the section links. */
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas:
-			'brand actions'
-			'nav nav';
+		grid-template-areas: 'brand actions';
 		align-items: center;
 		column-gap: $space-4;
-		min-height: 72px;
+		min-height: $app-bar-height;
 
 		@include respond-to(md) {
 			grid-template-columns: auto minmax(0, 1fr) auto;
 			grid-template-areas: 'brand nav actions';
+			min-height: 72px;
 		}
 	}
 
@@ -160,16 +128,13 @@
 	}
 
 	.top-app-bar__nav {
-		display: flex;
-		grid-area: nav;
-		gap: $space-1;
-		padding-block-end: $space-2;
-		overflow-x: auto;
+		display: none;
 
 		@include respond-to(md) {
+			display: flex;
+			grid-area: nav;
+			gap: $space-1;
 			justify-content: center;
-			margin-inline: 0;
-			padding-block-end: 0;
 		}
 	}
 
@@ -192,13 +157,13 @@
 		align-items: center;
 	}
 
-	// On compact windows the floating estimate button takes over this action.
+	// On phones the bottom action bar takes over this action.
 	.top-app-bar__estimate {
 		@include cta-colors;
 
 		display: none;
 
-		@include respond-to(sm) {
+		@include respond-to(md) {
 			display: contents;
 		}
 	}
@@ -210,9 +175,15 @@
 		gap: $space-2;
 		align-items: center;
 		justify-content: center;
-		min-width: 56px;
-		min-height: 56px;
+		min-width: 48px;
+		min-height: 48px;
 		border-radius: var(--m3-shape-full);
+
+		@include respond-to(md) {
+			min-width: 56px;
+			min-height: 56px;
+		}
+
 		background-color: var(--m3c-secondary-container);
 		color: var(--m3c-on-secondary-container);
 		text-decoration: none;

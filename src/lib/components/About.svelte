@@ -32,7 +32,11 @@
 <style lang="scss">
 	.about__layout {
 		display: grid;
-		gap: $section-gap;
+		gap: $space-4;
+
+		@include respond-to(md) {
+			gap: $section-gap;
+		}
 
 		@include respond-to(md) {
 			grid-template-columns: 1fr 1fr;
@@ -40,20 +44,29 @@
 	}
 
 	.about__paragraph {
-		@include type(lead);
+		@include type(body-large);
 		@include readable-measure;
 
 		margin: 0 0 $space-4;
 		color: var(--m3c-on-surface);
+
+		@include respond-to(md) {
+			@include type(lead);
+		}
 	}
 
 	.about__commitments {
+		@include card;
+
 		padding: $space-2;
-		border-radius: $shape-extra-large-increased;
-		background-color: var(--m3c-surface-container-lowest);
 
 		@include respond-to(sm) {
 			padding: $space-4;
+		}
+
+		@include respond-to(md) {
+			border-radius: $shape-extra-large-increased;
+			background-color: var(--m3c-surface-container-lowest);
 		}
 	}
 

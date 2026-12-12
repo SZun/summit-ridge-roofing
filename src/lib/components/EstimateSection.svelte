@@ -53,10 +53,11 @@
 <style lang="scss">
 	.estimate {
 		display: grid;
-		gap: $section-gap;
+		gap: $space-8;
 
 		// The form comes first in reading order (it's why visitors came); wide layouts show contact on the left.
 		@include respond-to(md) {
+			gap: $section-gap;
 			grid-template-columns: 5fr 7fr;
 			grid-template-areas: 'contact panel';
 			align-items: start;
@@ -115,16 +116,22 @@
 	}
 
 	.estimate__panel {
-		padding: $card-padding;
-		border-radius: var(--m3-shape-extra-large);
-		background-color: var(--m3c-surface-container-lowest);
+		@include card;
+
+		/* Outlined fields cut their label notch in this color, so it must match the panel. */
+		--m3v-background: var(--m3c-surface-container);
+
+		padding: $space-4;
 
 		@include respond-to(sm) {
 			padding: $space-8;
 		}
 
 		@include respond-to(md) {
+			--m3v-background: var(--m3c-surface-container-lowest);
+
 			grid-area: panel;
+			background-color: var(--m3c-surface-container-lowest);
 		}
 	}
 </style>

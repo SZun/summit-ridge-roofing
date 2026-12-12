@@ -127,7 +127,7 @@ describe('SiteFooter', () => {
 
 describe('ActionBar', () => {
 	it('offers a call link and a link to the estimate form', () => {
-		render(ActionBar, { visible: true });
+		render(ActionBar);
 
 		const bar = screen.getByRole('navigation', { name: 'Quick actions' });
 		expect(within(bar).getByRole('link', { name: /^Call/ })).toHaveAttribute(
@@ -137,16 +137,6 @@ describe('ActionBar', () => {
 		expect(within(bar).getByRole('link', { name: 'Free estimate' })).toHaveAttribute(
 			'href',
 			'#estimate'
-		);
-		expect(bar.inert).toBe(false);
-	});
-
-	it('is inert while hidden, so its links leave the tab order and the accessibility tree', () => {
-		render(ActionBar, { visible: false });
-
-		// jsdom has no `inert` attribute reflection; the e2e test checks the attribute in real browsers.
-		expect(screen.getByRole('navigation', { name: 'Quick actions', hidden: true }).inert).toBe(
-			true
 		);
 	});
 });

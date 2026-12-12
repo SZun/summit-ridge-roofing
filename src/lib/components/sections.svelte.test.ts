@@ -2,8 +2,12 @@ import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import About from './About.svelte';
 import ActionBar from './ActionBar.svelte';
+import Faq from './Faq.svelte';
 import Hero from './Hero.svelte';
+import HowItWorks from './HowItWorks.svelte';
 import ProjectGallery from './ProjectGallery.svelte';
+import Reviews from './Reviews.svelte';
+import ServiceArea from './ServiceArea.svelte';
 import Services from './Services.svelte';
 import SiteFooter from './SiteFooter.svelte';
 import TopAppBar from './TopAppBar.svelte';
@@ -138,5 +142,73 @@ describe('ActionBar', () => {
 			'href',
 			'#estimate'
 		);
+	});
+});
+
+describe('Reviews', () => {
+	it('shows dated, rated reviews with who wrote them and where', () => {
+		render(Reviews);
+
+		const section = screen.getByRole('region', { name: 'What neighbors say' });
+		const reviews = within(within(section).getByRole('list')).getAllByRole('listitem');
+		expect(reviews.length).toBeGreaterThanOrEqual(3);
+		for (const review of reviews) {
+			expect(within(review).getByRole('img', { name: /^\d out of 5 stars$/ })).toBeInTheDocument();
+			expect(within(review).getByRole('time')).toHaveAttribute(
+				'datetime',
+				expect.stringMatching(/^\d{4}-\d{2}$/)
+			);
+		}
+	});
+
+	it('says the reviews are examples, so nobody mistakes them for real customers', () => {
+		render(Reviews);
+
+		expect(screen.getByText(/Example reviews/)).toBeInTheDocument();
+	});
+});
+
+describe('HowItWorks', () => {
+	it('lists the four steps from request to warranty, in order', () => {
+		render(HowItWorks);
+
+		const section = screen.getByRole('region', { name: 'How it works' });
+		const steps = within(within(section).getByRole('list')).getAllByRole('listitem');
+		expect(
+			steps.map((step) => within(step).getByRole('heading', { level: 3 }).textContent?.trim())
+		).toEqual([
+			'Request an estimate',
+			'Free roof inspection',
+			'Written estimate',
+			'Install and warranty'
+		]);
+	});
+});
+
+describe('ServiceArea', () => {
+	it('lists the towns served', () => {
+		render(ServiceArea);
+
+		const section = screen.getByRole('region', { name: 'Where we work' });
+		const towns = within(section)
+			.getAllByRole('listitem')
+			.map((town) => town.textContent?.trim());
+		expect(towns).toContain('Denver');
+		expect(towns).toContain('Fort Collins');
+		expect(towns.length).toBeGreaterThanOrEqual(8);
+	});
+});
+
+describe('Faq', () => {
+	it('answers common questions, each one collapsed until opened', () => {
+		render(Faq);
+
+		const section = screen.getByRole('region', { name: 'Common questions' });
+		const questions = section.querySelectorAll('details');
+		expect(questions.length).toBeGreaterThanOrEqual(4);
+		for (const question of questions) {
+			expect(question.open).toBe(false);
+			expect(question.querySelector('summary')?.textContent?.trim()).toMatch(/\?$/);
+		}
 	});
 });

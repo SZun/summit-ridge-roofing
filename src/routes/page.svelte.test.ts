@@ -19,8 +19,12 @@ describe('home page', () => {
 			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
 		).toEqual([
 			'What we do',
-			'A local crew since 2009',
+			'What neighbors say',
 			'Recent projects',
+			'How it works',
+			'A local crew since 2009',
+			'Where we work',
+			'Common questions',
 			'Request a free estimate'
 		]);
 	});

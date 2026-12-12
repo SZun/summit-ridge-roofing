@@ -123,8 +123,8 @@ test.describe('home page', () => {
 test.describe('on a phone', () => {
 	test.skip(({ isMobile }) => !isMobile, 'These layouts only apply to compact screens');
 
-	// About six and a half iPhone screens.
-	const MAX_PAGE_HEIGHT_PX = 5600;
+	// About nine iPhone screens for ten sections; the page was 7,100px with six sections as a website.
+	const MAX_PAGE_HEIGHT_PX = 6000;
 	const MAX_HERO_TITLE_PX = 30;
 	const MAX_SECTION_TITLE_PX = 24;
 

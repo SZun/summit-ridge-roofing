@@ -229,7 +229,7 @@
 	}
 
 	.estimate-form__error {
-		@apply --m3-body-small;
+		@include type(body-small);
 
 		display: flex;
 		gap: $space-xs;
@@ -244,7 +244,7 @@
 	}
 
 	.estimate-form__failure {
-		@apply --m3-body-medium;
+		@include type(body-medium);
 
 		display: flex;
 		gap: $space-sm;
@@ -267,7 +267,7 @@
 	}
 
 	.estimate-form__privacy {
-		@apply --m3-body-small;
+		@include type(body-small);
 
 		flex-basis: 100%;
 		margin: 0;
@@ -292,20 +292,21 @@
 	}
 
 	.estimate-form__confirmation-title {
-		@include display-type($type-heading);
+		@include type(headline-small);
 
 		margin: 0;
 		outline-offset: 4px;
 	}
 
 	.estimate-form__confirmation-text {
-		@include readable-text($type-lead);
+		@include type(lead);
+		@include readable-measure;
 
 		margin: 0;
 	}
 
 	.estimate-form__demo-note {
-		@apply --m3-body-medium;
+		@include type(body-medium);
 
 		margin: 0;
 		padding: $space-sm $space-md;

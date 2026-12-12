@@ -22,5 +22,33 @@ export default {
 		'declaration-property-value-no-unknown': null,
 		// Svelte's :global() escape hatch is reserved for rare, documented cases.
 		'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }]
-	}
+	},
+	overrides: [
+		{
+			// Components set type only through `@include type(<role>)` (src/styles/_tokens.scss $type-roles).
+			files: ['src/lib/components/**/*.svelte', 'src/routes/**/*.svelte'],
+			rules: {
+				'property-disallowed-list': [
+					[
+						'font',
+						'font-family',
+						'font-size',
+						'font-weight',
+						'font-stretch',
+						'font-variation-settings',
+						'line-height',
+						'letter-spacing'
+					],
+					{
+						message: (/** @type {string} */ property) =>
+							`Set "${property}" with @include type(<role>), not directly.`
+					}
+				],
+				'at-rule-disallowed-list': [
+					['apply'],
+					{ message: () => 'Use @include type(<role>) instead of @apply --m3-*.' }
+				]
+			}
+		}
+	]
 };

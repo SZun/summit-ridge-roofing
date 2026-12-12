@@ -130,14 +130,13 @@
 	}
 
 	.gallery__caption-title {
-		@apply --m3-title-medium;
+		@include type(title-medium-emphasized);
 
-		font-weight: $font-weight-strong;
 		color: var(--m3c-on-surface);
 	}
 
 	.gallery__caption-place {
-		@apply --m3-body-medium;
+		@include type(body-medium);
 
 		color: var(--m3c-on-surface-variant);
 	}

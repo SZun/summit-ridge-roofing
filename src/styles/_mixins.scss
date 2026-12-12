@@ -30,15 +30,24 @@
 	border: 0;
 }
 
-/// Expanded-width display lettering for headlines, the wordmark and the featured phone number.
-@mixin display-type($size: tokens.$type-display) {
+/// Sets type from one role of the type scale (`tokens.$type-roles`).
+@mixin type($role) {
+	@if not map.has-key(tokens.$type-roles, $role) {
+		@error 'Unknown type role `#{$role}`. Use one of #{map.keys(tokens.$type-roles)}.';
+	}
+
+	$style: map.get(tokens.$type-roles, $role);
+
 	font-family: var(--m3-font);
-	font-size: $size;
-	font-stretch: tokens.$font-stretch-display;
-	font-weight: tokens.$font-weight-display;
-	line-height: tokens.$line-height-display;
-	letter-spacing: -0.01em;
-	text-wrap: balance;
+	font-size: map.get($style, size);
+	font-stretch: map.get($style, stretch) or 100%;
+	font-weight: map.get($style, weight);
+	line-height: map.get($style, line-height);
+	letter-spacing: map.get($style, tracking) or 0;
+
+	@if map.has-key($style, wrap) {
+		text-wrap: map.get($style, wrap);
+	}
 }
 
 @mixin focus-ring {
@@ -58,9 +67,7 @@
 	}
 }
 
-/// Body copy that never runs past a comfortable measure.
-@mixin readable-text($size: tokens.$type-body) {
+/// Keeps running text to a comfortable line length.
+@mixin readable-measure {
 	max-width: tokens.$measure;
-	font-size: $size;
-	line-height: tokens.$line-height-body;
 }

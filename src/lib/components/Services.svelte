@@ -76,15 +76,14 @@
 	}
 
 	.services__title {
-		@apply --m3-title-large;
+		@include type(title-large);
 
 		margin: $space-sm 0 0;
-		font-weight: $font-weight-strong;
 		color: var(--m3c-on-surface);
 	}
 
 	.services__text {
-		@apply --m3-body-medium;
+		@include type(body-large);
 
 		margin: 0;
 		color: var(--m3c-on-surface-variant);
@@ -132,13 +131,14 @@
 	}
 
 	.storm-callout__title {
-		@include display-type($type-heading);
+		@include type(headline-small);
 
 		margin: 0;
 	}
 
 	.storm-callout__text {
-		@include readable-text;
+		@include type(body-large);
+		@include readable-measure;
 
 		margin: 0 0 $space-sm;
 	}

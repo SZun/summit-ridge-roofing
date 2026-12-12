@@ -110,18 +110,16 @@
 	}
 
 	.top-app-bar__name {
-		@include display-type($type-body);
+		// The one documented exception: on compact windows the wordmark drops to a normal-width role so the
+		// full name fits beside the call button; from `sm` it matches the footer wordmark.
+		@include type(title-medium-emphasized);
 
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 
-		// Normal width on compact windows so the full name fits beside the call button.
-		font-stretch: $font-stretch-body;
-
 		@include respond-to(sm) {
-			font-size: $type-lead;
-			font-stretch: $font-stretch-display;
+			@include type(title-large);
 		}
 	}
 
@@ -140,7 +138,7 @@
 	}
 
 	.top-app-bar__link {
-		@apply --m3-label-large;
+		@include type(label-large);
 
 		display: inline-flex;
 		align-items: center;
@@ -170,7 +168,7 @@
 	}
 
 	.top-app-bar__call {
-		@apply --m3-label-large;
+		@include type(label-large);
 
 		display: inline-flex;
 		gap: $space-sm;

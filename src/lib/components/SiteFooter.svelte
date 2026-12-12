@@ -66,11 +66,11 @@
 	}
 
 	.site-footer__name {
-		@include display-type($type-lead);
+		@include type(title-large);
 	}
 
 	.site-footer__contact {
-		@apply --m3-body-medium;
+		@include type(body-medium);
 
 		display: grid;
 		gap: $space-xs;
@@ -83,7 +83,7 @@
 	}
 
 	.site-footer__text {
-		@apply --m3-body-small;
+		@include type(body-small);
 
 		margin: 0;
 	}

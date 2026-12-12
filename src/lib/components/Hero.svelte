@@ -78,14 +78,15 @@
 	}
 
 	.hero__title {
-		@include display-type(clamp(2.25rem, 1.4rem + 3.6vw, 3.5625rem));
+		@include type(display-large);
 
 		max-width: 13ch;
 		margin: 0;
 	}
 
 	.hero__lead {
-		@include readable-text($type-lead);
+		@include type(lead);
+		@include readable-measure;
 
 		max-width: 52ch;
 		margin: $space-lg 0 0;
@@ -110,7 +111,7 @@
 	}
 
 	.hero__highlight {
-		@apply --m3-label-large;
+		@include type(label-large);
 
 		display: inline-flex;
 		gap: $space-xs;
@@ -162,7 +163,7 @@
 	}
 
 	.hero__trust-item {
-		@apply --m3-title-small;
+		@include type(title-small);
 
 		display: flex;
 		gap: $space-sm;

@@ -61,14 +61,15 @@
 	}
 
 	.section__title {
-		@include display-type($type-heading-large);
+		@include type(headline-large);
 
 		margin: 0;
 		color: var(--m3c-on-surface);
 	}
 
 	.section__lead {
-		@include readable-text($type-lead);
+		@include type(lead);
+		@include readable-measure;
 
 		margin: $space-md 0 0;
 		color: var(--m3c-on-surface-variant);

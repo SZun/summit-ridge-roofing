@@ -16,23 +16,77 @@ $breakpoints: (
 	lg: 1200px
 );
 
-// Type scale: major third (1.25).
-$type-small: 0.8rem;
-$type-body: 1.0625rem;
-$type-lead: 1.25rem;
-$type-title: 1.563rem;
-$type-heading: 1.953rem;
-$type-heading-large: 2.441rem;
-$type-display: clamp(2.5rem, 6vw, 3.815rem);
-
-$line-height-body: 1.6;
-$line-height-display: 1.05;
-
-// Archivo's width axis: expanded for display type (signage feel), normal for reading.
-$font-stretch-display: 125%;
-$font-stretch-body: 100%;
-$font-weight-display: 780;
-$font-weight-strong: 650;
+// The type scale. Components set type only through `@include type(<role>)`; stylelint bans raw font
+// properties there. Role names follow Material 3.
+// - Brand roles (display, headline, title-large) are Archivo expanded and heavy, fluid from a 360px to a
+//   1280px viewport. rem + vw keeps them zoomable (WCAG 1.4.4).
+// - Plain roles mirror m3-svelte's own mixins, so our text matches the text inside Material components.
+$type-roles: (
+	display-large: (
+		size: clamp(2.25rem, 1.7609rem + 2.1739vw, 3.5rem),
+		line-height: 1.05,
+		weight: 780,
+		stretch: 125%,
+		tracking: -0.01em,
+		wrap: balance
+	),
+	headline-large: (
+		size: clamp(1.75rem, 1.4565rem + 1.3043vw, 2.5rem),
+		line-height: 1.1,
+		weight: 780,
+		stretch: 125%,
+		wrap: balance
+	),
+	headline-small: (
+		size: clamp(1.375rem, 1.2283rem + 0.6522vw, 1.75rem),
+		line-height: 1.2,
+		weight: 780,
+		stretch: 125%,
+		wrap: balance
+	),
+	title-large: (
+		size: clamp(1.25rem, 1.2011rem + 0.2174vw, 1.375rem),
+		line-height: 1.25,
+		weight: 700,
+		stretch: 112.5%
+	),
+	title-medium-emphasized: (
+		size: 1rem,
+		line-height: 1.5,
+		weight: 650
+	),
+	lead: (
+		size: clamp(1.125rem, 1.0761rem + 0.2174vw, 1.25rem),
+		line-height: 1.55,
+		weight: 400,
+		wrap: pretty
+	),
+	title-small: (
+		size: 0.875rem,
+		line-height: 1.429,
+		weight: 500
+	),
+	body-large: (
+		size: 1rem,
+		line-height: 1.5,
+		weight: 400
+	),
+	body-medium: (
+		size: 0.875rem,
+		line-height: 1.429,
+		weight: 400
+	),
+	body-small: (
+		size: 0.75rem,
+		line-height: 1.333,
+		weight: 400
+	),
+	label-large: (
+		size: 0.875rem,
+		line-height: 1.429,
+		weight: 500
+	)
+);
 
 // Material 3 window size classes: margins and section rhythm.
 $margin-compact: 16px;

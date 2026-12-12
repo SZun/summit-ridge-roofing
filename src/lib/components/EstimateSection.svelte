@@ -71,14 +71,13 @@
 	}
 
 	.estimate__contact-title {
-		@apply --m3-title-large;
+		@include type(title-large);
 
 		margin: 0;
-		font-weight: $font-weight-strong;
 	}
 
 	.estimate__phone {
-		@include display-type($type-heading);
+		@include type(headline-small);
 
 		display: inline-flex;
 		align-items: center;
@@ -96,7 +95,7 @@
 	}
 
 	.estimate__detail-label {
-		@apply --m3-label-large;
+		@include type(label-large);
 
 		display: flex;
 		gap: $space-sm;
@@ -105,7 +104,7 @@
 	}
 
 	.estimate__detail-value {
-		@apply --m3-body-large;
+		@include type(body-large);
 
 		margin: $space-xs 0 0 28px;
 		color: var(--m3c-on-surface);

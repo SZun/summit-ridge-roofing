@@ -19,7 +19,7 @@
 
 <style lang="scss">
 	.estimate-fab {
-		@apply --m3-label-large;
+		@include type(label-large);
 
 		position: fixed;
 		right: $space-md;

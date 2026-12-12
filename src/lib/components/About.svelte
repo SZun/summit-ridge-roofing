@@ -41,7 +41,8 @@
 	}
 
 	.about__paragraph {
-		@include readable-text($type-lead);
+		@include type(lead);
+		@include readable-measure;
 
 		margin: 0 0 $space-md;
 		color: var(--m3c-on-surface);
@@ -58,10 +59,9 @@
 	}
 
 	.about__commitments-title {
-		@apply --m3-title-large;
+		@include type(title-large);
 
 		margin: $space-sm $space-md $space-md;
-		font-weight: $font-weight-strong;
 	}
 
 	.about__list {
@@ -92,14 +92,13 @@
 	}
 
 	.about__item-title {
-		@apply --m3-title-medium;
+		@include type(title-medium-emphasized);
 
-		font-weight: $font-weight-strong;
 		color: var(--m3c-on-surface);
 	}
 
 	.about__item-description {
-		@apply --m3-body-medium;
+		@include type(body-large);
 
 		color: var(--m3c-on-surface-variant);
 	}

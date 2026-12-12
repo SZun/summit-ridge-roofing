@@ -44,9 +44,10 @@ ESLint enforces the mechanical part: `complexity ≤ 8`, `max-depth 3`, `max-par
 - **Our own markup uses BEM:** `.block`, `.block__element`, `.block--modifier`. The block name is the component name in kebab-case (`ContactForm.svelte` → `.contact-form`). Stylelint enforces the pattern.
 - **Never restyle Material components.** m3-svelte components don't accept a `class` prop, and their internals aren't ours. Customize Material only through:
   - the generated color roles (`--m3c-*`), via `pnpm theme <brand> <accent>`
-  - Material tokens (`--m3-shape-*`, `--m3-elevation-*`) and type mixins (`@apply --m3-title-large;`)
+  - Material tokens (`--m3-shape-*`, `--m3-elevation-*`)
   - component props
   - layout on our own BEM wrapper elements (for example `gap` on the parent)
+- **Type comes only from `@include type(<role>)`.** The roles live in `$type-roles` in `src/styles/_tokens.scss` and use Material 3 names (`display-large`, `headline-large`, `title-large`, `body-large`, `label-large`, …). Stylelint bans `font-*`, `line-height`, `letter-spacing` and `@apply` in components. To change the type, change the role, not the component. The plain roles mirror m3-svelte's values, and `src/styles/typography.test.ts` fails if they drift.
 - **Material CSS stays plain CSS.** `src/styles/m3.css` uses native CSS `@function`/`@apply`, which must not go through Sass. Don't rename it to `.scss`.
 - **`pnpm build` fails if compiled CSS contains raw Sass** (`scripts/verify-css.js`).
 

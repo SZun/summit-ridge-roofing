@@ -1,10 +1,12 @@
 <script lang="ts">
 	import '../styles/m3.css';
 	import '../styles/global.scss';
+	import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 	import touchIcon from '#lib/assets/apple-touch-icon.png';
 	import favicon from '#lib/assets/favicon.svg';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import TopAppBar from '#lib/components/TopAppBar.svelte';
+	import { surfaceColors } from '#lib/theme-colors.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -13,6 +15,10 @@
 <svelte:head>
 	<link rel="icon" href={favicon} type="image/svg+xml" />
 	<link rel="apple-touch-icon" href={touchIcon} />
+	<!-- The only font file an English page needs; preloading it avoids a late swap of the headline. -->
+	<link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin="" />
+	<meta name="theme-color" content={surfaceColors.light} media="(prefers-color-scheme: light)" />
+	<meta name="theme-color" content={surfaceColors.dark} media="(prefers-color-scheme: dark)" />
 </svelte:head>
 
 <div id="top" class="app">

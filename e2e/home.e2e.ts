@@ -3,6 +3,14 @@ import { expectNoAccessibilityViolations } from './a11y';
 
 const MIN_TAP_TARGET_PX = 44;
 
+/** '#faf9fc' → 'rgb(250, 249, 252)', the form getComputedStyle reports. */
+function hexToRgb(hex: string): string {
+	const [red, green, blue] = [1, 3, 5].map((start) =>
+		Number.parseInt(hex.slice(start, start + 2), 16)
+	);
+	return `rgb(${red}, ${green}, ${blue})`;
+}
+
 const estimateForm = (page: Page) => page.getByRole('form', { name: 'Estimate request' });
 
 async function fillValidRequest(page: Page) {
@@ -36,6 +44,31 @@ test.describe('home page', () => {
 			const response = await request.get(new URL(href ?? '', page.url()).toString());
 			expect(response.ok(), `${rel} at ${href}`).toBe(true);
 		}
+	});
+
+	test('tints the browser bar to match the page in light and dark mode', async ({ page }) => {
+		const themeColors = page.locator('head meta[name="theme-color"]');
+
+		await expect(themeColors).toHaveCount(2);
+		await expect(themeColors.nth(0)).toHaveAttribute('media', '(prefers-color-scheme: light)');
+		await expect(themeColors.nth(1)).toHaveAttribute('media', '(prefers-color-scheme: dark)');
+		const headerColor = await page
+			.getByRole('banner')
+			.evaluate((header) => getComputedStyle(header).backgroundColor);
+		const lightColor = await themeColors.nth(0).getAttribute('content');
+		expect(headerColor).toBe(hexToRgb(lightColor ?? ''));
+	});
+
+	test('preloads the one font file the page needs', async ({ page, request }) => {
+		const preload = page.locator('head link[rel="preload"][as="font"]');
+
+		await expect(preload).toHaveCount(1);
+		await expect(preload).toHaveAttribute('type', 'font/woff2');
+		await expect(preload).toHaveAttribute('crossorigin', '');
+		const href = await preload.getAttribute('href');
+		expect(href).toMatch(/archivo-latin-wdth-normal.*\.woff2$/);
+		const response = await request.get(new URL(href ?? '', page.url()).toString());
+		expect(response.ok()).toBe(true);
 	});
 
 	test('gives the hero actions at least a 44px tap target', async ({ page }) => {

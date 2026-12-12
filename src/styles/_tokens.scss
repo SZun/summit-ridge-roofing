@@ -1,0 +1,16 @@
+// Design tokens for layout. Colors, shape, elevation and type come from Material 3 (--m3c-*, --m3-*).
+
+$space-xs: 0.25rem;
+$space-sm: 0.5rem;
+$space-md: 1rem;
+$space-lg: 2rem;
+$space-xl: 4rem;
+
+$container-max-width: 72rem;
+$tap-target-min: 44px;
+
+$breakpoints: (
+	sm: 600px,
+	md: 840px,
+	lg: 1200px
+);

@@ -7,9 +7,9 @@
 
 <Section id={sectionIds.process} title={processSection.title} lead={processSection.lead} {tone}>
 	<ol class="steps">
-		{#each processSection.steps as step, index (step.title)}
+		{#each processSection.steps as step (step.title)}
 			<li class="steps__item">
-				<span class="steps__number" aria-hidden="true">{index + 1}</span>
+				<span class="steps__number" aria-hidden="true"></span>
 				<h3 class="steps__title">{step.title}</h3>
 				<p class="steps__text">{step.description}</p>
 			</li>
@@ -24,6 +24,7 @@
 	.steps {
 		margin: 0;
 		list-style: none;
+		counter-reset: step;
 
 		@include below(md) {
 			@include card;
@@ -92,6 +93,12 @@
 		border-radius: var(--m3-shape-full);
 		background-color: var(--m3c-primary-container);
 		color: var(--m3c-primary-fixed);
+
+		/* Drawn by CSS: the list already numbers its items, so a number in the markup would be read twice. */
+		&::before {
+			content: counter(step);
+			counter-increment: step;
+		}
 
 		@include respond-to(md) {
 			grid-row: auto;

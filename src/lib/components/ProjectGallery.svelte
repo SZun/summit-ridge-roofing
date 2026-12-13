@@ -3,10 +3,14 @@
 	import rooferShingles from '#lib/assets/photos/roofer-shingles.jpg?enhanced';
 	import shinglesCloseup from '#lib/assets/photos/shingles-closeup.jpg?enhanced';
 	import tearOff from '#lib/assets/photos/tear-off.jpg?enhanced';
+	import { Button } from 'm3-svelte';
+	import { resolve } from '$app/paths';
 	import { projectsSection, sectionIds } from '#lib/content.ts';
 	import Section from './Section.svelte';
 
-	const projects = [
+	const PREVIEW_COUNT = 3;
+
+	const allProjects = [
 		{
 			photo: metalRoof,
 			alt: 'Gray standing-seam metal roof with a dormer window over white siding',
@@ -33,7 +37,11 @@
 		}
 	];
 
-	let { headingLevel = 2 }: { headingLevel?: 1 | 2 } = $props();
+	/** A preview shows the first few projects and a link to the page with all of them. */
+	let { headingLevel = 2, isPreview = false }: { headingLevel?: 1 | 2; isPreview?: boolean } =
+		$props();
+
+	const projects = $derived(isPreview ? allProjects.slice(0, PREVIEW_COUNT) : allProjects);
 </script>
 
 <Section
@@ -42,7 +50,7 @@
 	title={projectsSection.title}
 	lead={projectsSection.lead}
 >
-	<ul class="gallery" aria-label="Project photos">
+	<ul class="gallery" class:gallery--preview={isPreview} aria-label="Project photos">
 		{#each projects as project, index (project.caption)}
 			<li class="gallery__item" class:gallery__item--feature={index === 0}>
 				<figure class="gallery__figure">
@@ -63,6 +71,11 @@
 			</li>
 		{/each}
 	</ul>
+	{#if isPreview}
+		<p class="gallery__more">
+			<Button variant="tonal" size="m" href={resolve('/projects')}>{projectsSection.seeAll}</Button>
+		</p>
+	{/if}
 </Section>
 
 <style lang="scss">
@@ -82,6 +95,41 @@
 		@include respond-to(md) {
 			grid-template-rows: repeat(2, 18rem);
 			grid-template-columns: 3fr 2fr 2fr;
+		}
+	}
+
+	/* The preview: one large photo with two beside it (below it, side by side, on phones). */
+	.gallery--preview {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: $space-4;
+
+		@include respond-to(md) {
+			grid-template-rows: repeat(2, 14rem);
+			grid-template-columns: 3fr 2fr;
+			gap: $gutter;
+		}
+
+		.gallery__item--feature {
+			grid-column: 1 / -1;
+
+			@include respond-to(md) {
+				grid-column: 1;
+			}
+		}
+
+		.gallery__item:last-child {
+			@include respond-to(md) {
+				grid-column: auto;
+			}
+		}
+	}
+
+	.gallery__more {
+		display: grid;
+		margin: $space-6 0 0;
+
+		@include respond-to(sm) {
+			justify-content: start;
 		}
 	}
 

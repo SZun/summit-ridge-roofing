@@ -32,7 +32,8 @@ pnpm dev
 
 ## Customizing a fork
 
-- **Business details:** `src/lib/site.ts` (name, phone, email, hours, service area, address, license)
+- **Business details:** `src/lib/site.ts` (name, phone, email, hours, storm line, service area, address, license). Colorado has no statewide roofing license, so the example names the cities that license it; use whatever your state or city issues.
+- **Trust signals:** `trustSection` in `src/lib/content.ts` holds example figures. Replace them with your real rating, the manufacturer programs you belong to and your lender's terms.
 - **Pages:** `src/routes/` holds the four pages; `src/lib/navigation.ts` lists them for the phone's bottom tabs and the desktop's top links.
 - **Page copy:** `src/lib/content.ts` (services, reviews, steps, towns, questions). The reviews are examples: replace them with real ones before going live.
 - **Brand colors:** `pnpm theme 1f3a5f e8892b` (your brand hex, then an accent hex). This rewrites `src/styles/m3-theme.css`. The brand color drives the Material roles, and the accent becomes the call-to-action color (`--app-cta`) used only on estimate buttons. The axe e2e tests confirm the result meets WCAG AA contrast.

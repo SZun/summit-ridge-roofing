@@ -3,10 +3,14 @@ import type { IconifyIcon } from '@iconify/types';
 import type { ServiceValue } from './estimate/fields.ts';
 import iconCheckCircle from '@ktibow/iconset-material-symbols/check-circle-outline-rounded';
 import iconConstruction from '@ktibow/iconset-material-symbols/construction-rounded';
+import iconPayments from '@ktibow/iconset-material-symbols/payments-outline-rounded';
 import iconHandyman from '@ktibow/iconset-material-symbols/handyman-outline';
 import iconRoofing from '@ktibow/iconset-material-symbols/roofing-rounded';
 import iconSearchCheck from '@ktibow/iconset-material-symbols/search-check-rounded';
+import iconStar from '@ktibow/iconset-material-symbols/star-rounded';
 import iconThunderstorm from '@ktibow/iconset-material-symbols/thunderstorm-outline-rounded';
+import iconShield from '@ktibow/iconset-material-symbols/verified-user-outline-rounded';
+import iconCertified from '@ktibow/iconset-material-symbols/workspace-premium-outline-rounded';
 
 export interface Service {
 	/** The option to preselect when a visitor asks for an estimate from this service. */
@@ -36,6 +40,12 @@ export interface Question {
 	answer: string;
 }
 
+export interface TrustSignal {
+	title: string;
+	detail: string;
+	icon: IconifyIcon;
+}
+
 export interface Commitment {
 	title: string;
 	description: string;
@@ -56,6 +66,30 @@ export const hero = {
 	title: 'Roofs built for Front Range hail',
 	lead: 'Inspections, repairs and full replacements for homes from Fort Collins to Castle Rock. We document storm damage for your insurance claim.',
 	highlights: ['Free inspections', 'Insurance claim help', 'Financing available']
+};
+
+// Example figures for a fictional company. A fork replaces them with its real rating (and a link to its
+// Google profile), the manufacturer programs it actually belongs to, and its lender's real terms.
+export const trustSection = {
+	label: 'Why homeowners choose us',
+	signals: [
+		{ title: '4.8 out of 5', detail: '212 homeowner reviews (example figure)', icon: iconStar },
+		{
+			title: 'Licensed, bonded and insured',
+			detail: 'In every city we work in',
+			icon: iconShield
+		},
+		{
+			title: 'Manufacturer-certified crew',
+			detail: 'Trained and certified by the shingle makers we install',
+			icon: iconCertified
+		},
+		{
+			title: 'Financing from $0 down',
+			detail: 'Terms from 12 to 120 months, approval in minutes',
+			icon: iconPayments
+		}
+	] satisfies TrustSignal[]
 };
 
 export const services: Service[] = [
@@ -116,8 +150,8 @@ export const about = {
 			description: 'On top of the manufacturer warranty, transferable if you sell.'
 		},
 		{
-			title: 'Licensed and insured in Colorado',
-			description: 'Fully insured crews and permits pulled for every job.'
+			title: 'Licensed, bonded and insured',
+			description: 'Licensed by each city we work in, with permits pulled for every job.'
 		}
 	] satisfies Commitment[],
 	icon: iconCheckCircle
@@ -125,12 +159,15 @@ export const about = {
 
 export const projectsSection = {
 	title: 'Recent projects',
-	lead: 'A few of the roofs we have finished across the Front Range this year.'
+	lead: 'A few of the roofs we have finished across the Front Range this year.',
+	seeAll: 'See all our work'
 };
 
 export const estimateSection = {
 	title: 'Request a free estimate',
 	lead: 'Tell us about your roof and we will call you within one business day to set up a free inspection.',
+	startTitle: 'Four quick questions',
+	startText: 'Pick a service, tell us how soon and leave a number. It takes about a minute.',
 	callTitle: 'Prefer to talk?',
 	icon: iconConstruction
 };
@@ -242,12 +279,12 @@ export const faqSection = {
 		{
 			question: 'How soon can you come out?',
 			answer:
-				'Inspections are usually within a few days. If your roof is leaking now, call us and we will come out for an emergency tarp.'
+				'Inspections are usually within a few days. If your roof is leaking now, call us at any hour: the phone is answered day and night, and we will come out for an emergency tarp.'
 		},
 		{
 			question: 'Do you offer financing?',
 			answer:
-				'Yes, through a lending partner, with approval in minutes. Ask us during your inspection.'
+				'Yes, through a lending partner: $0 down, terms from 12 to 120 months and approval in minutes. Your written estimate shows the monthly payment next to the full price.'
 		}
 	] satisfies Question[]
 };

@@ -377,9 +377,10 @@
 						/>
 					</div>
 				</div>
-				<div class="sheet__honeypot" aria-hidden="true">
+				<!-- A trap for bots. `inert` keeps keyboards, screen readers and in-page search out of it. -->
+				<div class="sheet__honeypot" aria-hidden="true" inert>
 					<label>
-						Website
+						Leave this field empty
 						<input bind:value={request.website} name="website" tabindex="-1" autocomplete="off" />
 					</label>
 				</div>
@@ -432,7 +433,7 @@
 </dialog>
 
 <style lang="scss">
-	/* A full-screen sheet on phones; a centered panel if it is ever opened in a wide window. */
+	/* A full-screen sheet on phones; a centered panel in a wide window. */
 	.sheet {
 		width: 100dvw;
 		max-width: none;
@@ -464,6 +465,9 @@
 		@include respond-to(md) {
 			width: 32rem;
 			height: auto;
+
+			/* Tall enough for the longest step, so the panel keeps its size from one step to the next. */
+			min-height: min(38rem, 90dvh);
 			max-height: 90dvh;
 			margin: auto;
 			border-radius: var(--m3-shape-extra-large);

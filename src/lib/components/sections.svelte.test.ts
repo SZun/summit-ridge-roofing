@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import About from './About.svelte';
 import BottomNav from './BottomNav.svelte';
+import EstimateSection from './EstimateSection.svelte';
 import Faq from './Faq.svelte';
 import Hero from './Hero.svelte';
 import HowItWorks from './HowItWorks.svelte';
@@ -11,6 +12,7 @@ import ServiceArea from './ServiceArea.svelte';
 import Services from './Services.svelte';
 import SiteFooter from './SiteFooter.svelte';
 import TopAppBar from './TopAppBar.svelte';
+import TrustBar from './TrustBar.svelte';
 
 // The tests render as if the visitor were on the Services page.
 vi.mock('$app/state', () => ({ page: { state: {}, route: { id: '/services' } } }));
@@ -126,6 +128,17 @@ describe('ProjectGallery', () => {
 		for (const figure of figures) {
 			expect(within(figure).getByRole('img')).toHaveAccessibleName();
 		}
+		expect(screen.queryByRole('link', { name: 'See all our work' })).not.toBeInTheDocument();
+	});
+
+	it('can preview three projects and lead to the rest', () => {
+		render(ProjectGallery, { isPreview: true });
+
+		const section = screen.getByRole('region', { name: 'Recent projects' });
+		expect(within(section).getAllByRole('figure')).toHaveLength(3);
+		expect(hrefOf(within(section).getByRole('link', { name: 'See all our work' }))).toMatch(
+			/\/projects$/
+		);
 	});
 });
 
@@ -135,7 +148,15 @@ describe('SiteFooter', () => {
 
 		const footer = screen.getByRole('contentinfo');
 		expect(within(footer).getByText(/1420 Example Way/)).toBeInTheDocument();
-		expect(within(footer).getByText(/RC-000000/)).toBeInTheDocument();
+		expect(within(footer).getByRole('link', { name: 'Unsplash' })).toBeInTheDocument();
+	});
+
+	it('names the cities that license it, because Colorado has no statewide roofing license', () => {
+		render(SiteFooter);
+
+		const footer = screen.getByRole('contentinfo');
+		expect(within(footer).getByText(/Licensed in Denver, Golden and Boulder/)).toBeInTheDocument();
+		expect(within(footer).queryByText(/Colorado roofing license/)).not.toBeInTheDocument();
 		expect(within(footer).getByRole('link', { name: 'Unsplash' })).toHaveAttribute(
 			'href',
 			'https://unsplash.com'
@@ -205,6 +226,15 @@ describe('HowItWorks', () => {
 			'Install and warranty'
 		]);
 	});
+
+	it('leaves the numbering to the list, so no step number is read twice', () => {
+		render(HowItWorks);
+
+		const section = screen.getByRole('region', { name: 'How it works' });
+		for (const step of within(section).getAllByRole('listitem')) {
+			expect(step.textContent).not.toMatch(/\d\s*(Request|Free|Written|Install)/);
+		}
+	});
 });
 
 describe('ServiceArea', () => {
@@ -232,5 +262,42 @@ describe('Faq', () => {
 			expect(question.open).toBe(false);
 			expect(question.querySelector('summary')?.textContent?.trim()).toMatch(/\?$/);
 		}
+	});
+});
+
+describe('TrustBar', () => {
+	it('sums up the rating, licensing, certification and financing in one list', () => {
+		render(TrustBar);
+
+		const signals = within(screen.getByRole('list', { name: 'Why homeowners choose us' }))
+			.getAllByRole('listitem')
+			.map((signal) => signal.textContent);
+		expect(signals).toHaveLength(4);
+		expect(signals[0]).toMatch(/4\.8 out of 5/);
+		expect(signals[0]).toMatch(/example/i);
+		expect(signals[1]).toMatch(/Licensed, bonded and insured/);
+		expect(signals[2]).toMatch(/certified/i);
+		expect(signals[3]).toMatch(/Financing/);
+	});
+});
+
+describe('EstimateSection', () => {
+	it('starts the one estimate flow instead of holding a second form', () => {
+		render(EstimateSection);
+
+		const section = screen.getByRole('region', { name: 'Request a free estimate' });
+		expect(hrefOf(within(section).getByRole('link', { name: 'Start your free estimate' }))).toMatch(
+			/\/#estimate$/
+		);
+		expect(within(section).queryByRole('form')).not.toBeInTheDocument();
+		expect(within(section).queryByRole('textbox')).not.toBeInTheDocument();
+	});
+
+	it('lists weekday and Saturday hours and a storm line that is always answered', () => {
+		render(EstimateSection);
+
+		const section = screen.getByRole('region', { name: 'Request a free estimate' });
+		expect(within(section).getByText(/Mon–Fri 7am–6pm, Sat 8am–2pm/)).toBeInTheDocument();
+		expect(within(section).getByText(/24 hours a day/)).toBeInTheDocument();
 	});
 });

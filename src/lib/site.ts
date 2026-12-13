@@ -27,7 +27,9 @@ export const site = {
 	foundedYear: 2009,
 	phone: { display: phoneDisplay, e164: toE164(phoneDisplay) },
 	email: 'estimates@summitridgeroofing.example',
-	hours: 'Mon–Fri, 7am–6pm',
+	hours: 'Mon–Fri 7am–6pm, Sat 8am–2pm',
+	/** Roofs leak outside office hours, so the phone is answered around the clock for emergencies. */
+	stormLine: 'Answered 24 hours a day for active leaks and storm damage',
 	serviceArea: 'Denver, Boulder, Fort Collins, Castle Rock and nearby towns',
 	address: {
 		street: '1420 Example Way',
@@ -35,7 +37,8 @@ export const site = {
 		region: 'CO',
 		postalCode: '80401'
 	},
-	license: 'Colorado roofing license RC-000000 (example)'
+	// Colorado has no statewide roofing license: each city or county licenses its own contractors.
+	license: 'Licensed in Denver, Golden and Boulder. Denver contractor license 000000 (example).'
 } as const;
 
 export type Site = typeof site;

@@ -2,7 +2,6 @@
 	import '../styles/m3.css';
 	import '../styles/global.scss';
 	import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-	import { onMount } from 'svelte';
 	import { PUBLIC_CONTACT_ENDPOINT } from '$app/env/public';
 	import { resolve } from '$app/paths';
 	import touchIcon from '#lib/assets/apple-touch-icon.png';
@@ -11,9 +10,7 @@
 	import EstimateSheet from '#lib/components/EstimateSheet.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import TopAppBar from '#lib/components/TopAppBar.svelte';
-	import { estimateSheet } from '#lib/estimate/sheet.svelte.ts';
 	import type { EstimateSheetHandle } from '#lib/estimate/steps.ts';
-	import { PHONE_QUERY } from '#lib/layout.ts';
 	import { ESTIMATE_LINK_SELECTOR } from '#lib/navigation.ts';
 	import { surfaceColors } from '#lib/theme-colors.ts';
 	import type { LayoutProps } from './$types';
@@ -22,22 +19,18 @@
 
 	let sheet = $state<EstimateSheetHandle>();
 
-	onMount(() => {
-		estimateSheet.isAvailable = true;
-	});
-
-	/** On phones, every link to the estimate form opens the step-by-step sheet instead. */
-	function openSheetOnPhones(event: MouseEvent) {
+	/** Every estimate link opens the step-by-step sheet, with the link's service already chosen. */
+	function openSheet(event: MouseEvent) {
 		const link =
 			event.target instanceof Element ? event.target.closest(ESTIMATE_LINK_SELECTOR) : null;
-		if (!(link instanceof HTMLElement) || !window.matchMedia(PHONE_QUERY).matches) return;
+		if (!(link instanceof HTMLElement)) return;
 		event.preventDefault();
 		sheet?.show(link.dataset.service);
 	}
 </script>
 
 <!-- Capture phase: the click is claimed before SvelteKit's router starts a navigation for it. -->
-<svelte:document onclickcapture={openSheetOnPhones} />
+<svelte:document onclickcapture={openSheet} />
 
 <svelte:head>
 	<link rel="icon" href={favicon} type="image/svg+xml" />

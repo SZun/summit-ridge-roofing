@@ -212,4 +212,17 @@ describe('EstimateSheet', () => {
 		respond(new Response(null, { status: 200 }));
 		expect(await stepHeading('Request sent')).toBeInTheDocument();
 	});
+
+	it('keeps the spam trap away from keyboards, screen readers and autofill', async () => {
+		const { user, sheet } = await openSheet('inspection');
+		await user.click(next());
+		await user.click(next());
+		await stepHeading('How do we reach you?');
+
+		const trap = sheet.querySelector<HTMLInputElement>('input[name="website"]');
+		expect(trap).toHaveAttribute('tabindex', '-1');
+		expect(trap).toHaveAttribute('autocomplete', 'off');
+		expect(trap?.closest('[aria-hidden="true"]')).not.toBeNull();
+		expect(trap?.closest('[inert]')).not.toBeNull();
+	});
 });

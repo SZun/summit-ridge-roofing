@@ -18,16 +18,25 @@ describe('home page', () => {
 		expect(headings(1)).toEqual(['Roofs built for Front Range hail']);
 		expect(headings(2)).toEqual([
 			'What we do',
+			'Recent projects',
 			'What neighbors say',
 			'How it works',
 			'Request a free estimate'
 		]);
 	});
 
-	it('includes the estimate request form', () => {
+	it('shows trust signals and project photos before asking for anything', () => {
 		render(HomePage);
 
-		expect(screen.getByRole('form', { name: 'Estimate request' })).toBeInTheDocument();
+		expect(screen.getByRole('list', { name: 'Why homeowners choose us' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'See all our work' })).toBeInTheDocument();
+	});
+
+	it('has no second estimate form: every estimate link starts the same flow', () => {
+		render(HomePage);
+
+		expect(screen.queryByRole('form')).not.toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Start your free estimate' })).toBeInTheDocument();
 	});
 });
 

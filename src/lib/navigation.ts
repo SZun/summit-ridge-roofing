@@ -25,7 +25,10 @@ const ESTIMATE_HASH = `#${sectionIds.estimate}`;
 /** Matches every link to the estimate form, whichever page it is on. */
 export const ESTIMATE_LINK_SELECTOR = `a[href$="${ESTIMATE_HASH}"]`;
 
-/** Where "free estimate" links lead: the form on the home page. On phones the sheet opens instead. */
+/**
+ * Where "free estimate" links point: the estimate section of the home page. Once the page is interactive
+ * the layout opens the estimate sheet for these links instead, on whichever page the visitor is.
+ */
 export function estimateHref(): string {
 	return `${resolve('/')}${ESTIMATE_HASH}`;
 }

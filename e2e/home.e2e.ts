@@ -11,14 +11,14 @@ function hexToRgb(hex: string): string {
 	return `rgb(${red}, ${green}, ${blue})`;
 }
 
-const estimateForm = (page: Page) => page.getByRole('form', { name: 'Estimate request' });
+const estimateSheet = (page: Page) => page.getByRole('dialog', { name: 'Free estimate' });
 
-async function fillValidRequest(page: Page) {
-	const form = estimateForm(page);
-	await form.getByRole('textbox', { name: /^Name/ }).fill('Jordan Rivera');
-	await form.getByRole('textbox', { name: /^Phone/ }).fill('303-555-0199');
-	await form.getByRole('textbox', { name: /^ZIP code/ }).fill('80401');
-	await form.getByRole('combobox', { name: /^Service needed/ }).selectOption('storm-damage');
+/** The sheet fades in; a scan during the fade would read half-transparent colors. */
+async function expectOpenSheetToBeAccessible(page: Page) {
+	await estimateSheet(page).evaluate((sheet) =>
+		Promise.all(sheet.getAnimations().map((animation) => animation.finished))
+	);
+	await expectNoAccessibilityViolations(page);
 }
 
 test.describe('home page', () => {
@@ -119,32 +119,80 @@ test.describe('home page', () => {
 		await expect.poll(stateLayerOpacity).toBeGreaterThanOrEqual(0.16);
 	});
 
-	test('takes the visitor from the hero to the estimate form', async ({ page, isMobile }) => {
-		test.skip(isMobile, 'Phones use the step-by-step sheet instead of the inline form');
+	test('opens the estimate steps from the hero, as a panel over the page', async ({
+		page,
+		isMobile
+	}) => {
+		test.skip(isMobile, 'Phones start from the floating button and get a full-screen sheet');
 		await page.getByRole('link', { name: 'Get a free estimate' }).click();
 
-		await expect(estimateForm(page)).toBeInViewport();
+		await expect(
+			estimateSheet(page).getByRole('heading', { name: 'What do you need?' })
+		).toBeFocused();
+		const box = await estimateSheet(page).boundingBox();
+		const viewport = page.viewportSize();
+		expect(box?.width).toBeLessThan((viewport?.width ?? 0) / 2);
+		expect(box?.height).toBeLessThan(viewport?.height ?? 0);
+		await expectOpenSheetToBeAccessible(page);
 	});
 
-	test('explains what is missing when the form is sent empty', async ({ page, isMobile }) => {
-		test.skip(isMobile, 'Phones use the step-by-step sheet instead of the inline form');
-		const form = estimateForm(page);
+	test('starts an estimate with the service already chosen from a service card', async ({
+		page
+	}) => {
+		await page.getByRole('link', { name: /^Repairs/ }).click();
 
-		await form.getByRole('button', { name: 'Send request' }).click();
-
-		await expect(form.getByRole('textbox', { name: /^Name/ })).toBeFocused();
-		await expect(form.getByText('Enter a 5-digit ZIP code')).toBeVisible();
-		await expectNoAccessibilityViolations(page);
+		await expect(estimateSheet(page).getByRole('radio', { name: 'Repair' })).toBeChecked();
 	});
 
-	test('confirms a request in demo mode', async ({ page, isMobile }) => {
-		test.skip(isMobile, 'Phones use the step-by-step sheet instead of the inline form');
-		await fillValidRequest(page);
+	test('has one estimate flow: the estimate section starts the same steps', async ({ page }) => {
+		await expect(page.getByRole('form')).toHaveCount(0);
 
-		await estimateForm(page).getByRole('button', { name: 'Send request' }).click();
+		await page.getByRole('link', { name: 'Start your free estimate' }).click();
 
-		await expect(page.getByRole('heading', { name: 'Request sent' })).toBeFocused();
-		await expect(page.getByText(/Demo mode: nothing was sent/)).toBeVisible();
+		await expect(estimateSheet(page)).toBeVisible();
+	});
+
+	test('confirms a request in demo mode', async ({ page }) => {
+		const sheet = estimateSheet(page);
+		const next = sheet.getByRole('button', { name: 'Next' });
+		await page.getByRole('link', { name: 'Start your free estimate' }).click();
+
+		await sheet.getByText('Inspection', { exact: true }).click();
+		await next.click();
+		await sheet.getByText('Within a month').click();
+		await next.click();
+		await next.click();
+		await expect(sheet.getByText('Enter a 5-digit ZIP code')).toBeVisible();
+		await sheet.getByRole('textbox', { name: /^Full name/ }).fill('Jordan Rivera');
+		await sheet.getByRole('textbox', { name: /^Mobile number/ }).fill('303-555-0199');
+		await sheet.getByRole('textbox', { name: /^ZIP code/ }).fill('80401');
+		await next.click();
+		await sheet.getByRole('button', { name: 'Send request' }).click();
+
+		await expect(sheet.getByRole('heading', { name: 'Request sent' })).toBeFocused();
+		await expect(sheet.getByText(/Demo mode: nothing was sent/)).toBeVisible();
+	});
+
+	test('shows project photos and trust signals without leaving the page', async ({ page }) => {
+		const projects = page.getByRole('region', { name: 'Recent projects' });
+		await expect(projects.getByRole('img')).toHaveCount(3);
+		await expect(page.getByRole('list', { name: 'Why homeowners choose us' })).toBeVisible();
+
+		await projects.getByRole('link', { name: 'See all our work' }).click();
+
+		await expect(page).toHaveURL(/\/projects$/);
+	});
+
+	test('numbers each step once', async ({ page }) => {
+		const steps = page.getByRole('region', { name: 'How it works' }).getByRole('listitem');
+
+		await expect(steps.first()).toHaveText(/^\s*Request an estimate/);
+		expect(
+			await steps
+				.first()
+				.locator('[aria-hidden="true"]')
+				.evaluate((number) => getComputedStyle(number, '::before').content)
+		).toBe('counter(step)');
 	});
 });
 
@@ -293,12 +341,6 @@ test.describe('on a phone', () => {
 			await expect(sheet(page)).toBeHidden();
 		});
 
-		test('opens with the service chosen when a service row is tapped', async ({ page }) => {
-			await page.getByRole('link', { name: /^Repairs/ }).click();
-
-			await expect(sheet(page).getByRole('radio', { name: 'Repair' })).toBeChecked();
-		});
-
 		test('fills the screen and has no accessibility violations', async ({ page }) => {
 			await estimateButton(page).click();
 			await expect(sheet(page)).toBeVisible();
@@ -307,7 +349,7 @@ test.describe('on a phone', () => {
 			const viewport = page.viewportSize();
 			expect(box?.width).toBeCloseTo(viewport?.width ?? 0, 0);
 			expect(box?.height).toBeCloseTo(viewport?.height ?? 0, 0);
-			await expectNoAccessibilityViolations(page);
+			await expectOpenSheetToBeAccessible(page);
 		});
 
 		test('closes with the Back button and keeps the answers', async ({ page }) => {
@@ -320,14 +362,6 @@ test.describe('on a phone', () => {
 
 			await estimateButton(page).click();
 			await expect(sheet(page).getByRole('radio', { name: 'Inspection' })).toBeChecked();
-		});
-
-		test('replaces the inline form with a button that starts the sheet', async ({ page }) => {
-			await expect(estimateForm(page)).toBeHidden();
-
-			await page.getByRole('link', { name: 'Start your free estimate' }).click();
-
-			await expect(sheet(page)).toBeVisible();
 		});
 	});
 
@@ -370,7 +404,10 @@ test('reaches every page from the top links on a desktop', async ({ page, isMobi
 	await expect(nav.locator('[aria-current="page"]')).toHaveText('Our work');
 
 	await page.getByRole('banner').getByRole('link', { name: 'Get estimate' }).click();
-	await expect(page.getByRole('form', { name: 'Estimate request' })).toBeInViewport();
+	await expect(estimateSheet(page)).toBeVisible();
+	await expect(page).toHaveURL(/\/projects$/);
+	await estimateSheet(page).getByRole('button', { name: 'Close' }).click();
+	await expect(estimateSheet(page)).toBeHidden();
 
 	await page.getByRole('banner').getByRole('link', { name: 'Summit Ridge Roofing home' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
